@@ -27,7 +27,7 @@ export function initMotion() {
   const pinned = wide.matches;
 
   if (pinned) setupPinnedCraft(cards);
-
+  else setupScrollDeck(cards);
 
   cards.forEach((card, index) => {
     const bits = card.querySelectorAll<HTMLElement>(".card__main > *");
@@ -43,7 +43,9 @@ export function initMotion() {
     });
 
     const next = cards[index + 1];
-    if (!next) return;
+    // The settle-back belongs to the pinned deck, where the cards really do stack on top
+    // of each other. On a phone they sit in the flow and this would only shrink them.
+    if (!next || !pinned) return;
 
     gsap.to(card, {
       scale: 0.955,
@@ -68,6 +70,18 @@ export function initMotion() {
         document.querySelectorAll(".rail a").forEach((a) => a.removeAttribute("aria-current"));
         link.setAttribute("aria-current", "true");
       },
+    });
+  });
+
+  // The header links jump to a section on a phone. Lenis holds the scroll position, so
+  // they get the same treatment as the rail, landing the section flush with the top.
+  document.querySelectorAll<HTMLAnchorElement>('.masthead__nav a[href^="#"]').forEach((a) => {
+    a.addEventListener("click", (event) => {
+      const target = document.querySelector<HTMLElement>(a.getAttribute("href") ?? "");
+      if (!target || !lenis) return;
+      event.preventDefault();
+      lenis.scrollTo(target, { offset: 0, duration: 1 });
+      history.pushState(null, "", a.getAttribute("href"));
     });
   });
 
@@ -101,6 +115,42 @@ export function initMotion() {
   });
 
   ScrollTrigger.refresh();
+}
+
+/* Below the pin width the deck keeps its character from plain scroll instead: each card
+   arrives leaning in from one side, and the tone turns as it lands, with the sheet over
+   the swap so nothing changes underneath moving text. Nothing here touches the scroll
+   position, so the page still scrolls exactly as it would without it. */
+function setupScrollDeck(cards: HTMLElement[]) {
+  if (cards.length === 0) return;
+
+  const flip = () => {
+    const wipe = document.querySelector<HTMLElement>(".wipe");
+    if (!wipe) return;
+    gsap
+      .timeline()
+      .to(wipe, { scaleY: 1, duration: 0.4, ease: "power2.inOut" })
+      .call(() => document.dispatchEvent(new CustomEvent("pin:theme")))
+      .to(wipe, { scaleY: 0, duration: 0.4, ease: "power2.inOut" });
+  };
+
+  cards.slice(1).forEach((card, i) => {
+    const fromLeft = i % 2 === 0;
+    gsap.from(card, {
+      xPercent: fromLeft ? -12 : 12,
+      rotate: fromLeft ? -1.4 : 1.4,
+      autoAlpha: 0,
+      duration: 0.6,
+      ease: "power2.out",
+      scrollTrigger: { trigger: card, start: "top 92%", once: true },
+    });
+    ScrollTrigger.create({ trigger: card, start: "top 62%", once: true, onEnter: flip });
+  });
+
+  // One last turn as the deck leaves, so the rest of the page keeps the tone it was
+  // written for, the same way the pin ends on its opening tone.
+  const last = cards[cards.length - 1];
+  ScrollTrigger.create({ trigger: last, start: "bottom 45%", once: true, onEnter: flip });
 }
 
 function setupPinnedCraft(cards: HTMLElement[]) {
