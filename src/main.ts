@@ -20,15 +20,22 @@ const initial =
       ? "dark"
       : "light";
 
-function setTheme(theme: "light" | "dark") {
+function setTheme(theme: "light" | "dark", remember = true) {
   root.dataset.theme = theme;
   root.style.colorScheme = theme;
   const isDark = theme === "dark";
   themeButton?.setAttribute("aria-pressed", String(isDark));
   if (themeLabel) themeLabel.textContent = isDark ? "Light" : "Dark";
-  localStorage.setItem("theme", theme);
+  // A theme the scroll chose is not a preference: it must not be remembered, or a
+  // visitor whose system is dark would open dark and then be turned light again.
+  if (remember) localStorage.setItem("theme", theme);
   paintValues();
 }
+
+// The scroll can carry the page from one tone to the other. It is not persisted.
+document.addEventListener("pin:theme", () => {
+  setTheme(root.dataset.theme === "dark" ? "light" : "dark", false);
+});
 
 setTheme(initial);
 

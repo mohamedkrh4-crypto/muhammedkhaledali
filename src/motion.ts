@@ -146,6 +146,17 @@ function setupPinnedCraft(cards: HTMLElement[]) {
     timeline.to(cards[i], { scale: 0.965, y: -10, duration: 1 }, i);
   });
 
+  // The page turns over at the end of the deck: a sheet of the current paper rises
+  // to cover the screen, the theme flips while nothing but that sheet is visible, and
+  // the sheet falls away onto the new tone. Text is never half-lit, because it is
+  // never seen during the change.
+  const wipe = document.querySelector<HTMLElement>(".wipe");
+  if (wipe) {
+    timeline.to(wipe, { scaleY: 1, duration: 0.4, ease: "power2.inOut" }, "+=0.05");
+    timeline.call(() => document.dispatchEvent(new CustomEvent("pin:theme")), undefined, ">-0.01");
+    timeline.to(wipe, { scaleY: 0, duration: 0.4, ease: "power2.inOut" }, "+=0.03");
+  }
+
   timeline.to({}, { duration: 0.6 });
 
   setActive(0);

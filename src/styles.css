@@ -1198,3 +1198,18 @@
     border-bottom-color: var(--accent);
   }
 }
+
+@layer motion {
+  /* The sheet that carries the page from one tone to the other. It is painted in the
+     page's own paper colour, so when the theme flips underneath it, the sheet is the
+     only thing on screen and it changes colour with the page. */
+  .wipe {
+    position: fixed;
+    inset: 0;
+    z-index: 900;
+    background: var(--paper);
+    transform: scaleY(0);
+    transform-origin: 50% 100%;
+    pointer-events: none;
+  }
+}
