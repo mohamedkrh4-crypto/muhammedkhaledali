@@ -1,13 +1,25 @@
 import { chromium } from "playwright";
+const URL = process.env.URL || "http://localhost:4173/";
 const b = await chromium.launch();
-for (const [w, h, name] of [[1440, 900, "contact-desktop"], [390, 844, "contact-phone"]]) {
-  const p = await b.newPage({ viewport: { width: w, height: h } });
-  await p.goto("http://localhost:4173/", { waitUntil: "networkidle" });
-  await p.waitForTimeout(1300);
-  await p.evaluate(() => document.querySelector("#contact").scrollIntoView({ block: "center" }));
-  await p.waitForTimeout(900);
-  await p.screenshot({ path: "/downloads/" + name + ".png" });
-  await p.close();
-}
+const d = await b.newPage({ viewport: { width: 1440, height: 900 } });
+await d.goto(URL, { waitUntil: "networkidle" });
+await d.waitForTimeout(1500);
+await d.evaluate(() => document.querySelector(".contact, #contact")?.scrollIntoView({ block: "center" }));
+await d.waitForTimeout(1200);
+await d.screenshot({ path: "/downloads/contact-desktop.png" });
+const rows = await d.evaluate(() => [...document.querySelectorAll(".contact__links li")].map((li) => {
+  const a = li.querySelector("a");
+  const r = a.getBoundingClientRect();
+  return { label: li.querySelector(".contact__label")?.textContent, value: a.textContent.trim(), href: a.getAttribute("href"), target: a.getAttribute("target"), rel: a.getAttribute("rel"), w: Math.round(r.width), overflowRight: Math.round(r.right) > document.documentElement.clientWidth };
+}));
+await d.close();
+const m = await b.newPage({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true, deviceScaleFactor: 2 });
+await m.goto(URL, { waitUntil: "networkidle" });
+await m.waitForTimeout(1500);
+await m.evaluate(() => document.querySelector(".contact, #contact")?.scrollIntoView({ block: "center" }));
+await m.waitForTimeout(1000);
+await m.screenshot({ path: "/downloads/contact-phone.png" });
+const mob = await m.evaluate(() => ({ overflow: document.documentElement.scrollWidth - document.documentElement.clientWidth, rows: [...document.querySelectorAll(".contact__links li")].map((li) => Math.round(li.getBoundingClientRect().width)) }));
+await m.close();
 await b.close();
-console.log("ok");
+console.log(JSON.stringify({ rows, mob }, null, 1));
