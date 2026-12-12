@@ -20,6 +20,7 @@ RADIUS_MAX = 0.50   # dot size against the cell, so neighbours keep a black gap
 RADIUS_INK = 0.30   # how much a lit dot grows over a dim one
 PAPER_GAMMA = 0.80
 PAPER_DENSITY = 0.30
+SEED = 0        # the second dark frame carries a different seed: same field, marks moved
 
 # The silhouette does not end in a line. Inside this band the field breaks up: dots thin
 # out and drop, so the sweater's cuff and the hair scatter into the ground the way the
@@ -60,12 +61,20 @@ def sample(path, step):
             cells.append((x0, y0, i, j, cov, ar / aa, ag / aa, ab / aa, ad / max(n, 1)))
     return src.size, cells
 
-def scatter(i, j, d, ink, edge_out, power=EDGE_POWER):
+def vfade(y, H, start, end):
+    """A vertical feather for the bottom of the plate: the sweater is clipped by the
+    photograph's own frame, so the silhouette distance never falls there and the ink would
+    print as a straight band. Below the face, the field thins out instead."""
+    t = (y / H - start) / (end - start)
+    return max(0.0, min(1.0, 1.0 - t))
+
+
+def scatter(i, j, d, ink, edge_out, power=EDGE_POWER, fade=1.0):
     """Whether a dot survives here: the field thins toward the silhouette's edge, and
     thinner still where the photograph is dark, so the figure arrives in specks rather
     than in a wall of dots. The per-cell random is fixed, so the field is stable."""
     ramp = max(0.0, min(1.0, (d - EDGE_IN) / (edge_out - EDGE_IN)))
-    keep = (ramp ** power) * (0.22 + 0.78 * ink)
+    keep = (ramp ** power) * (0.22 + 0.78 * ink) * fade
     rnd = ((i * 73856093) ^ (j * 19349663)) % 1000 / 1000.0
     return rnd <= keep
 
@@ -98,7 +107,7 @@ def render(size, cells, mode, step=STEP):
         L = (0.2126 * r + 0.7152 * g + 0.0722 * b) / 255
         if mode == 'bp':
             ink = (1.0 - L) ** PAPER_GAMMA
-            keep = scatter(i, j, di, ink, edge_out, power)
+            keep = scatter(i, j, di, ink, edge_out, power, vfade(y0, size[1], 0.62, 0.97))
             if not keep:
                 continue
             alpha = int(round(255 * min(1.0, ink * 1.1)))
@@ -113,9 +122,10 @@ def render(size, cells, mode, step=STEP):
                 fill = (int(r), int(g), int(b), alpha) if alpha >= 10 else None
         if fill is None:
             continue
-        h1 = ((i * 2654435761) ^ (j * 40503)) % 997 / 997.0
-        h2 = ((i * 2246822519) ^ (j * 3266489917)) % 991 / 991.0
-        h3 = ((i * 374761393) ^ (j * 668265263)) % 983 / 983.0
+        sd = SEED
+        h1 = ((i * 2654435761 + sd) ^ (j * 40503 + sd)) % 997 / 997.0
+        h2 = ((i * 2246822519 + sd) ^ (j * 3266489917 + sd)) % 991 / 991.0
+        h3 = ((i * 374761393 + sd) ^ (j * 668265263 + sd)) % 983 / 983.0
         rad = step * 0.5 * RADIUS_MAX * math.sqrt(cov) * (1 - RADIUS_INK + RADIUS_INK * ink)
         rad *= 0.86 + 0.28 * h1
         if rad < 0.6:
@@ -131,9 +141,11 @@ if __name__ == '__main__':
     print('dark grid', len(cells), 'cells across', size[0] // STEP,
           '| paper grid', len(cells_paper), 'across', size[0] // STEP_PAPER, file=sys.stderr)
     for mode, name, grid, step in (('a', 'a', cells, STEP), ('b', 'b', cells, STEP),
+                                   ('b2', 'b2', cells, STEP),
                                    ('bp', 'b-paper', cells_paper, STEP_PAPER)):
-        im = render(size, grid, mode, step)
-        if mode == 'b':
+        globals()['SEED'] = 0 if mode != 'b2' else 7717
+        im = render(size, grid, 'b' if mode == 'b2' else mode, step)
+        if mode in ('b', 'b2'):
             im = photo_pass(im, SRC_DARK, 0.94)
         elif mode == 'bp':
             im = photo_pass(im, SRC_PAPER, 0.30)

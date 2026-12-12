@@ -539,6 +539,8 @@ html.is-menu-open body { overflow: hidden; }
     color: var(--ink-soft);
   }
 
+  }
+
   .work {
     padding-block-end: clamp(2rem, 5vw, 4rem);
   }
@@ -1067,6 +1069,42 @@ html.is-menu-open body { overflow: hidden; }
     transition: opacity 420ms cubic-bezier(0.22, 1, 0.36, 1);
   }
 
+  /* The marks move the way the reference's do: a second frame of the same field, with the
+     marks displaced, breathes in and out over eleven seconds. Paper stays a still print,
+     the reveal cuts the drift, and a reader who asked for less motion gets the still. */
+  .hero__portrait-drift {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    opacity: 0;
+    pointer-events: none;
+    animation: portrait-drift 11s ease-in-out infinite;
+  }
+
+  @keyframes portrait-drift {
+    0%, 40% { opacity: 0; }
+    50%, 90% { opacity: 1; }
+    100% { opacity: 0; }
+  }
+
+  html[data-theme="light"] .hero__portrait-drift {
+    display: none;
+  }
+
+  .hero__portrait.is-revealed .hero__portrait-drift,
+  .hero__portrait:focus-within .hero__portrait-drift {
+    animation: none;
+    opacity: 0;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .hero__portrait-drift {
+      display: none;
+    }
+  }
+
   .hero__portrait-warm {
     position: absolute;
     inset: 0;
@@ -1493,6 +1531,11 @@ html.is-menu-open body { overflow: hidden; }
 
     .hero__portrait:hover picture,
     .hero__portrait:focus-within picture {
+      opacity: 0;
+    }
+
+    .hero__portrait:hover .hero__portrait-drift {
+      animation: none;
       opacity: 0;
     }
   }
