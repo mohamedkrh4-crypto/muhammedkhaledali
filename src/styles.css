@@ -1584,8 +1584,9 @@ html.is-menu-open body { overflow: hidden; }
   .call-label > span { display: inline-block; width: 0.38rem; height: 0.38rem; margin-inline-end: 0.3rem; border-radius: 50%; background: #e58a93; }
   .call-label small { display: block; font-size: 0.68rem; }
   .call-dial { position: relative; display: block; isolation: isolate; }
-  .call-dial img, .call-intro img { width: 66px; height: 66px; border-radius: 50%; border: 2px solid var(--accent); object-fit: cover; object-position: center 25%; filter: url(#press-proof); }
-  .call-dial::before, .call-dial::after { position: absolute; inset: -3px; border: 1px solid var(--accent); border-radius: 50%; z-index: -1; content: ""; }
+  /* The avatar is the same plain cutout the page uses everywhere, cropped square to the
+     circle: no proof, no duotone, no accent ring. */
+  .call-dial img, .call-intro img { width: 66px; height: 66px; border-radius: 50%; border: 1px solid var(--rule); object-fit: cover; object-position: center 40%; filter: none; background: var(--paper); }
   .call-badge { position: absolute; inset: auto -0.18rem -0.18rem auto; border-radius: 100%; padding: 0.14rem 0.3rem; background: var(--accent); color: var(--accent-contrast); }
   .call-dialog { position: fixed; inset: 0; margin: auto; width: min(560px, calc(100% - 2rem)); height: fit-content; max-height: calc(100% - 2rem); overflow: visible; padding: 32px 36px 30px; background: linear-gradient(165deg, #18181c, #0c0c0f); color: #f7f5f0; border: 1px solid rgb(247 245 240 / 0.14); border-radius: 26px; box-shadow: 0 32px 90px rgb(0 0 0 / 0.78); }
   .call-dialog::backdrop { background: rgb(6 6 8 / 0.72); backdrop-filter: blur(12px); }
@@ -1596,8 +1597,7 @@ html.is-menu-open body { overflow: hidden; }
   .call-kind span { width: 7px; height: 7px; border-radius: 50%; background: #22c55e; box-shadow: 0 0 10px #22c55e; }
   .call-intro { display: flex; align-items: center; gap: 20px; margin-block-end: 8px; }
   .call-avatar { position: relative; isolation: isolate; flex: none; width: 96px; height: 96px; display: grid; place-items: center; }
-  .call-avatar::before, .call-avatar::after { content: ""; position: absolute; inset: -5px; border: 1.5px solid rgb(214 58 46 / .5); border-radius: 50%; z-index: -1; pointer-events: none; }
-  .call-intro img { width: 92px; height: 92px; filter: none; border-color: rgb(247 245 240 / .24); box-shadow: 0 12px 30px rgb(0 0 0 / .55); }
+  .call-intro img { width: 92px; height: 92px; border-color: rgb(247 245 240 / .24); box-shadow: 0 12px 30px rgb(0 0 0 / .55); }
   .call-intro h2 { font-size: 28px; line-height: 1.12; margin: 0 0 4px; }
   .call-role { text-transform: uppercase; letter-spacing: .14em; color: #ed756b; font: 600 12px/1.3 var(--font-display); }
   .call-note { height: 18px; margin: 0 0 10px; color: #d4d1c8; font: 500 12.5px/1.35 var(--font-display); text-align: center; }
@@ -1627,8 +1627,6 @@ html.is-menu-open body { overflow: hidden; }
   }
   @media (prefers-reduced-motion: no-preference) {
     .call-kind > span, .call-label > span { animation: call-blink 1.2s ease-in-out infinite alternate; }
-    .call-avatar::before, .call-avatar::after, .call-dial::before, .call-dial::after { animation: call-pulse 2.1s var(--ease-expo) infinite; }
-    .call-avatar::after, .call-dial::after { animation-delay: 0.75s; }
     @keyframes call-blink { to { opacity: 0.4; } }
     @keyframes call-pulse { from { opacity: 0.55; } to { scale: 1.5; opacity: 0; } }
   }
