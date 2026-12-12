@@ -139,9 +139,11 @@ function setupPinnedCraft(cards: HTMLElement[]) {
   cards.slice(1).forEach((card, i) => {
     const fromLeft = i % 2 === 0;
 
-    gsap.set(card, { xPercent: fromLeft ? -108 : 108, rotate: fromLeft ? -6 : 6, opacity: 0 });
+    gsap.set(card, { xPercent: fromLeft ? -132 : 132, rotate: fromLeft ? -6 : 6 });
 
-    timeline.to(card, { xPercent: 0, rotate: 0, opacity: 1, duration: 1 }, i);
+    timeline.to(card, { xPercent: 0, rotate: 0, duration: 1 }, i);
+    // the card underneath settles back a touch, so the deck reads as stacked
+    timeline.to(cards[i], { scale: 0.965, y: -10, duration: 1 }, i);
   });
 
   timeline.to({}, { duration: 0.6 });
