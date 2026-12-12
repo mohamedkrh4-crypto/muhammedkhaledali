@@ -1312,3 +1312,23 @@
     }
   }
 }
+
+@layer cursor {
+  @media (hover: hover) and (pointer: fine) {
+    .masthead__nav a { transition: color 200ms var(--ease-expo); }
+    .masthead__nav a:hover:not(:focus-visible) { color: var(--accent); }
+    .masthead__nav a:hover:not(:focus-visible)::after { transform: scaleX(0); }
+
+    :is(.rail a, .card__link, .contact__links a) {
+      opacity: 0.9;
+      transition: opacity 200ms var(--ease-expo), transform 200ms var(--ease-expo);
+    }
+    :is(.rail a, .card__link, .contact__links a):focus-visible,
+    .rail a[aria-current="true"] { opacity: 1; }
+    :is(.rail a, .card__link, .contact__links a):hover:not(:focus-visible) {
+      color: var(--ink);
+      opacity: 1;
+      transform: translateX(8px);
+    }
+  }
+}
