@@ -20,8 +20,27 @@ function bind(launcher: HTMLButtonElement, dialog: HTMLDialogElement, decline: H
     const left = r.left - matrix.e, top = r.top - matrix.f;
     // The native stable gutter can be inside the root viewport but outside the drawable page.
     const pageRight = Math.min(document.documentElement.clientWidth, document.body.getBoundingClientRect().right);
-    x = Math.max(8-left, Math.min(pageRight-8-left-r.width, dx));
-    y = Math.max(8-top, Math.min(document.documentElement.clientHeight-8-top-r.height, dy));
+    const narrow = innerWidth <= 480;
+    const panel = dialog.getBoundingClientRect();
+    const minX = (narrow ? panel.left+14 : 8)-left;
+    const maxX = (narrow ? Math.min(panel.right-14,pageRight-14) : pageRight-8)-left-r.width;
+    const minY = (narrow ? panel.top+12 : 8)-top;
+    const maxY = (narrow ? panel.bottom-14 : document.documentElement.clientHeight-8)-top-r.height;
+    const clamp = (v: number, low: number, high: number) => Math.max(low, Math.min(high, v));
+    const obstacles = [answer, dialog.querySelector('.call-close button'), launcher, note]
+      .filter((el): el is Element => el !== null).map(el => el.getBoundingClientRect());
+    const fits = (u: number, v: number) => {
+      // Test the bounding box of the whole straight path, not only its end.
+      const l = Math.min(r.left, left+u), t = Math.min(r.top, top+v);
+      const rr = Math.max(r.right, left+u+r.width), bb = Math.max(r.bottom, top+v+r.height);
+      return obstacles.every(o => rr <= o.left || l >= o.right || bb <= o.top || t >= o.bottom);
+    };
+    const safeY = narrow && dy !== 0 ? Math.abs(dy) : dy;
+    const aim = [clamp(dx,minX,maxX),clamp(safeY,minY,maxY)] as const;
+    const options = [aim, [clamp(0,minX,maxX),aim[1]], [clamp(0,minX,maxX),clamp(-aim[1],minY,maxY)], [clamp(0,minX,maxX),clamp(0,minY,maxY)]];
+    const chosen = options.find(([u,v]) => fits(u,v));
+    if (!chosen) return;
+    [x,y] = chosen;
     decline.style.transition = `transform ${ms}ms ${easing}`;
     decline.style.transform = `translate(${x}px, ${y}px)`;
   }
@@ -31,7 +50,7 @@ function bind(launcher: HTMLButtonElement, dialog: HTMLDialogElement, decline: H
     if (!dialog.open || stage !== 0) return;
     stage = 1;
     move(0, 0, 280, 'ease-in-out');
-    tell("It's back. Try now.");
+    tell("Calm now. Try again.");
   }
   const contact = launcher.closest('section');
   if (contact && 'IntersectionObserver' in window) {
@@ -78,7 +97,7 @@ function bind(launcher: HTMLButtonElement, dialog: HTMLDialogElement, decline: H
     if (d >= 135) return;
     const p = 1-d/135;
     move((dx < 0 ? -1 : 1)*(82+56*p), (dy < 0 ? -1 : 1)*(48+38*p), 180);
-    if (!calm) { tell('You almost had it.'); calm = window.setTimeout(settle, 3100); }
+    if (!calm) { tell('Not so fast...'); calm = window.setTimeout(settle, 3100); }
   });
   decline.addEventListener('click', (e) => {
     if (reduce.matches || e.detail === 0) { dialog.close(); return; }
@@ -86,7 +105,7 @@ function bind(launcher: HTMLButtonElement, dialog: HTMLDialogElement, decline: H
     if (stage === 0) {
       clearTimeout(calm); calm = 0;
       const [dx,dy] = mobile[taps++];
-      move(dx,dy,160); tell(['Missed me.', 'Other way.', 'Getting closer.', 'One more.'][taps-1]);
+      move(dx,dy,160); tell(['Not so fast...', 'Other way.', 'Getting closer.', 'One more.'][taps-1]);
       until = performance.now()+180;
       if (taps === 4) { until = performance.now()+600; calm = window.setTimeout(settle, 320); }
     } else if (stage <= 3) {
@@ -94,16 +113,14 @@ function bind(launcher: HTMLButtonElement, dialog: HTMLDialogElement, decline: H
       move(0,drops[stage],150); tell(['', 'Try lower.', 'A little more.', 'Back where I started.'][stage++]);
       until = performance.now()+165;
     } else if (swaps < 2) {
-      const buttons = [decline,answer];
-      const before = buttons.map(el=>el.getBoundingClientRect().left);
+      // Swap between two safe slots in a single frame instead of crossing hit areas.
       actions.classList.toggle('is-swapped');
-      buttons.forEach((el,i)=>el.animate([{ translate: `${before[i]-el.getBoundingClientRect().left}px` },{translate:'0px'}],{ duration:130, easing:'cubic-bezier(.22,.61,.36,1)' }));
       swaps++; until=performance.now()+140;
       tell(swaps === 1 ? 'Switched sides.' : 'Switched back.');
     } else {
       decline.disabled = true;
       answer.classList.add('is-ready');
-      tell('That was the last try. Close this or open WhatsApp.');
+      tell('Decline limit reached. Answer!');
     }
   });
   reduce.addEventListener('change', () => { if (dialog.open) dialog.close(); });

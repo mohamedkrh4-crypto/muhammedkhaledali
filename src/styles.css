@@ -1365,37 +1365,48 @@
   .call-dial img, .call-intro img { width: 66px; height: 66px; border-radius: 50%; border: 2px solid var(--accent); object-fit: cover; object-position: center 25%; filter: url(#press-proof); }
   .call-dial::before, .call-dial::after { position: absolute; inset: -3px; border: 1px solid var(--accent); border-radius: 50%; z-index: -1; content: ""; }
   .call-badge { position: absolute; inset: auto -0.18rem -0.18rem auto; border-radius: 100%; padding: 0.14rem 0.3rem; background: var(--accent); color: var(--accent-contrast); }
-  .call-dialog { position: fixed; inset: 0; margin: auto; width: min(34rem, calc(100% - 3rem)); height: fit-content; max-height: calc(100% - 3rem); overflow: visible; padding: clamp(1rem, 3.5vw, 2.5rem); background: #1d1b18; color: #eae6dc; border: 1px solid #635651; border-radius: 1.25rem; }
-  .call-dialog::backdrop { background: rgb(10 10 11 / 0.72); backdrop-filter: blur(5px); }
-  .call-close { position: absolute; top: 0.4rem; right: 0.4rem; }
-  .call-close button { min-width: 44px; min-height: 44px; color: #eae6dc; font-size: 1.4rem; }
-  .call-intro { display: flex; align-items: center; gap: 1rem; padding-inline-end: 1rem; }
-  .call-intro img { flex: none; border-color: #e58a93; }
-  .call-intro h2 { font-size: var(--step-2); margin-block: 0.3rem; line-height: 1.05; }
-  .call-kind, .call-note { font: 0.76rem/1.4 var(--font-mono); color: #e58a93; }
-  .call-note { margin-block: 0.8rem 0.5rem; min-height: 2.13em; }
-  .call-actions { display: flex; align-items: stretch; gap: 0.65rem; }
-  .call-actions :is(a,button) { font: 0.78rem/1.3 var(--font-mono); border-radius: 100px; min-height: 44px; flex: 1; display: grid; place-content: center; grid-auto-flow: column; align-items: center; gap: 0.25rem; padding: 0.4rem; text-align: center; }
-  .call-answer { background: #eae6dc; color: #17181a; }
-  .call-decline { background: #1d1b18; border: 1px solid #8b8678; color: #eae6dc; }
-  .call-actions :is(a,button):hover:not(:disabled) { background: #e58a93; color: #1a1917; }
-  .call-dialog :focus-visible { outline-color: #e58a93; }
+  .call-dialog { position: fixed; inset: 0; margin: auto; width: min(560px, calc(100% - 2rem)); height: fit-content; max-height: calc(100% - 2rem); overflow: visible; padding: 32px 36px 30px; background: linear-gradient(165deg, #18181c, #0c0c0f); color: #f7f5f0; border: 1px solid rgb(247 245 240 / 0.14); border-radius: 26px; box-shadow: 0 32px 90px rgb(0 0 0 / 0.78); }
+  .call-dialog::backdrop { background: rgb(6 6 8 / 0.72); backdrop-filter: blur(12px); }
+  .call-close { position: absolute; top: 10px; right: 12px; }
+  .call-close button { min-width: 44px; min-height: 44px; border-radius: 50%; color: #d4d1c8; font-size: 1.4rem; }
+  .call-close button:hover { background: rgb(255 255 255 / 0.08); }
+  .call-kind { display: flex; width: fit-content; align-items: center; gap: 8px; margin: 0 0 10px 116px; padding: 5px 12px; border-radius: 100px; color: #4ade80; background: rgb(34 197 94 / .12); border: 1px solid rgb(34 197 94 / .28); text-transform: uppercase; font: 500 11px/1.2 var(--font-display); letter-spacing: .14em; }
+  .call-kind span { width: 7px; height: 7px; border-radius: 50%; background: #22c55e; box-shadow: 0 0 10px #22c55e; }
+  .call-intro { display: flex; align-items: center; gap: 20px; margin-block-end: 8px; }
+  .call-avatar { position: relative; isolation: isolate; flex: none; width: 96px; height: 96px; display: grid; place-items: center; }
+  .call-avatar::before, .call-avatar::after { content: ""; position: absolute; inset: -5px; border: 1.5px solid rgb(214 58 46 / .5); border-radius: 50%; z-index: -1; pointer-events: none; }
+  .call-intro img { width: 92px; height: 92px; filter: none; border-color: rgb(247 245 240 / .24); box-shadow: 0 12px 30px rgb(0 0 0 / .55); }
+  .call-intro h2 { font-size: 28px; line-height: 1.12; margin: 0 0 4px; }
+  .call-role { text-transform: uppercase; letter-spacing: .14em; color: #ed756b; font: 600 12px/1.3 var(--font-display); }
+  .call-note { height: 18px; margin: 0 0 10px; color: #d4d1c8; font: 500 12.5px/1.35 var(--font-display); text-align: center; }
+  .call-actions { display: flex; align-items: center; justify-content: center; gap: 18px; }
+  .call-actions :is(a,button) { font: 600 14px/1.3 var(--font-serif); border-radius: 100px; min-height: 46px; flex: 1; max-width: 185px; display: flex; justify-content: center; align-items: center; gap: 8px; padding: 8px 12px; }
+  .call-answer { background: #16a34a; color: #081a0f; box-shadow: 0 10px 26px rgb(22 163 74 / .38); }
+  .call-answer:hover { background: #22c55e; }
+  .call-decline { background: #dc2626; color: #fff; box-shadow: 0 10px 26px rgb(220 38 38 / .34); }
+  .call-decline:hover:not(:disabled) { background: #c81e1e; }
+  .call-dialog :focus-visible { outline-color: #f7f5f0; }
   .call-actions.is-swapped { flex-direction: row-reverse; }
-  .call-decline:disabled { opacity: 0.55; cursor: default; }
-  .call-answer.is-ready { outline: 2px solid #e58a93; outline-offset: 3px; }
+  .call-decline:disabled { background: #3a3a42; color: #b6b6bd; box-shadow: none; cursor: default; }
+  .call-answer.is-ready { outline: 2px solid #4ade80; outline-offset: 3px; }
   @media (hover: hover) and (pointer: fine) {
     .call-dial { transition: scale 260ms var(--ease-expo); }
     .call-launch:hover .call-dial { scale: 1.07; }
     .call-launch:active .call-dial { scale: 0.97; }
   }
   @media (max-width: 480px) {
-    .call-intro img { width: 54px; height: 54px; }
-    .call-dialog { width: calc(100% - 2rem); }
+    .call-dialog { padding: 22px 18px 76px; }
+    .call-intro { gap: 14px; }
+    .call-intro h2 { font-size: clamp(20px, 6.5vw, 28px); }
+    .call-avatar { width: 65px; height: 65px; }
+    .call-intro img { width: 62px; height: 62px; }
+    .call-kind { margin-inline-start: 79px; }
+    .call-actions { gap: 12px; }
   }
   @media (prefers-reduced-motion: no-preference) {
-    .call-label > span { animation: call-blink 1.2s ease-in-out infinite alternate; }
-    .call-dial::before, .call-dial::after { animation: call-pulse 2.1s var(--ease-expo) infinite; }
-    .call-dial::after { animation-delay: 0.75s; }
+    .call-kind > span, .call-label > span { animation: call-blink 1.2s ease-in-out infinite alternate; }
+    .call-avatar::before, .call-avatar::after, .call-dial::before, .call-dial::after { animation: call-pulse 2.1s var(--ease-expo) infinite; }
+    .call-avatar::after, .call-dial::after { animation-delay: 0.75s; }
     @keyframes call-blink { to { opacity: 0.4; } }
     @keyframes call-pulse { from { opacity: 0.55; } to { scale: 1.5; opacity: 0; } }
   }
@@ -1404,6 +1415,9 @@
 @layer components {
   @media (max-height: 330px) {
     .call-dialog { padding-block: 0.75rem; }
+    @media (max-width: 480px) { .call-dialog { padding-block-end: 43px; } }
+    .call-avatar { width: 50px; height: 50px; }
+    .call-kind { margin-inline-start: 64px; }
     .call-intro img { width: 44px; height: 44px; }
     .call-note { margin-block: 0.45rem; }
   }
