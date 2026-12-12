@@ -8,8 +8,8 @@ import cv2
 SRC_DARK = sys.argv[1] if len(sys.argv) > 1 else '/tmp/portrait-clean-alpha.png'
 SRC_PAPER = sys.argv[2] if len(sys.argv) > 2 else SRC_DARK
 
-STEP = 10        # the dark ground's grid: 120 dots across the plate
-STEP_PAPER = 12  # paper prints coarser: 100 across, so the marks stay big enough to
+STEP = 8         # the dark ground's grid: 150 marks across the plate, the clip's grain
+STEP_PAPER = 10  # paper prints coarser: 120 across, so the marks stay big enough to
                  # carry his face at phone width, where the 10px grid thinned out
 COVER_FLOOR = 0.12
 INK_KNEE = 0.03     # the field is light, not a photograph: only lit planes print
@@ -25,9 +25,10 @@ PAPER_DENSITY = 0.30
 # out and drop, so the sweater's cuff and the hair scatter into the ground the way the
 # reference portrait does, instead of stopping at a matte edge.
 EDGE_IN = 1.0
-EDGE_OUT = 18.0
-EDGE_OUT_PAPER = 20.0
+EDGE_OUT = 20.0
+EDGE_OUT_PAPER = 46.0   # paper's ink mass has to break up over a longer run than the
 EDGE_POWER = 0.90
+EDGE_POWER_PAPER = 1.45  # dark ground's, or the sweater prints as one solid block
 
 def distance_inside(path):
     """How far each pixel sits inside the silhouette, in pixels."""
@@ -59,12 +60,12 @@ def sample(path, step):
             cells.append((x0, y0, i, j, cov, ar / aa, ag / aa, ab / aa, ad / max(n, 1)))
     return src.size, cells
 
-def scatter(i, j, d, ink, edge_out):
+def scatter(i, j, d, ink, edge_out, power=EDGE_POWER):
     """Whether a dot survives here: the field thins toward the silhouette's edge, and
     thinner still where the photograph is dark, so the figure arrives in specks rather
     than in a wall of dots. The per-cell random is fixed, so the field is stable."""
     ramp = max(0.0, min(1.0, (d - EDGE_IN) / (edge_out - EDGE_IN)))
-    keep = (ramp ** EDGE_POWER) * (0.22 + 0.78 * ink)
+    keep = (ramp ** power) * (0.22 + 0.78 * ink)
     rnd = ((i * 73856093) ^ (j * 19349663)) % 1000 / 1000.0
     return rnd <= keep
 
@@ -92,18 +93,19 @@ def render(size, cells, mode, step=STEP):
     out = Image.new('RGBA', size, (0, 0, 0, 0))
     d = ImageDraw.Draw(out)
     edge_out = EDGE_OUT if mode != 'bp' else EDGE_OUT_PAPER
+    power = EDGE_POWER if mode != 'bp' else EDGE_POWER_PAPER
     for x0, y0, i, j, cov, r, g, b, di in cells:
         L = (0.2126 * r + 0.7152 * g + 0.0722 * b) / 255
         if mode == 'bp':
             ink = (1.0 - L) ** PAPER_GAMMA
-            keep = scatter(i, j, di, ink, edge_out)
+            keep = scatter(i, j, di, ink, edge_out, power)
             if not keep:
                 continue
             alpha = int(round(255 * min(1.0, ink * 1.1)))
             fill = (0, 0, 0, alpha) if alpha >= 10 else None
         else:
             ink = max(0.0, min(1.0, (L - INK_KNEE) / INK_SPAN)) ** INK_GAMMA
-            if not scatter(i, j, di, ink, edge_out):
+            if not scatter(i, j, di, ink, edge_out, power):
                 continue
             alpha = int(round(255 * min(1.0, ink * INK_GAIN)))
             fill = (255, 248, 238, alpha) if alpha >= 10 else None
@@ -111,10 +113,15 @@ def render(size, cells, mode, step=STEP):
                 fill = (int(r), int(g), int(b), alpha) if alpha >= 10 else None
         if fill is None:
             continue
+        h1 = ((i * 2654435761) ^ (j * 40503)) % 997 / 997.0
+        h2 = ((i * 2246822519) ^ (j * 3266489917)) % 991 / 991.0
+        h3 = ((i * 374761393) ^ (j * 668265263)) % 983 / 983.0
         rad = step * 0.5 * RADIUS_MAX * math.sqrt(cov) * (1 - RADIUS_INK + RADIUS_INK * ink)
+        rad *= 0.86 + 0.28 * h1
         if rad < 0.6:
             continue
-        cx, cy = x0 + step / 2, y0 + step / 2
+        cx = x0 + step / 2 + (h2 - 0.5) * step * 0.30
+        cy = y0 + step / 2 + (h3 - 0.5) * step * 0.30
         d.ellipse((cx - rad, cy - rad, cx + rad, cy + rad), fill=fill)
     return out
 
@@ -127,9 +134,9 @@ if __name__ == '__main__':
                                    ('bp', 'b-paper', cells_paper, STEP_PAPER)):
         im = render(size, grid, mode, step)
         if mode == 'b':
-            im = photo_pass(im, SRC_DARK, 0.92)
+            im = photo_pass(im, SRC_DARK, 0.94)
         elif mode == 'bp':
-            im = photo_pass(im, SRC_PAPER, 0.34)
+            im = photo_pass(im, SRC_PAPER, 0.30)
         im.save(f'/tmp/portrait-dots{name}.png')
         for px in (1200, 800):
             r = im if px == 1200 else im.resize((800, 1000), Image.LANCZOS)
