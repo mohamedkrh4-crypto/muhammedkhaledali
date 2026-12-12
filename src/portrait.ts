@@ -1,41 +1,64 @@
-/* The plate rests pixelated and comes back to the clean cutout on a pointer. The ink
-   plate with its red warmth is kept behind ?portrait=ink; ?portrait=clean shows the
-   plain cutout. */
-const builds = ["clean", "ink", "dotsa", "dotsb"] as const;
+/* The portrait rests as the single-ink dot field and trades for the photograph on a
+   pointer, or on a tap where there is no pointer. The mosaic is kept behind
+   ?portrait=pixel; ?portrait=clean, =ink and =dotsa are the other review builds. */
+const builds = ["clean", "ink", "dotsa", "dotsb", "pixel"] as const;
 
 const wanted = new URLSearchParams(window.location.search).get("portrait");
-const build = builds.find((name) => name === wanted);
+const build = builds.find((name) => name === wanted) ?? "dotsb";
 
-if (build) {
-  const picture = document.querySelector<HTMLElement>(".hero__portrait picture");
-  const img = picture?.querySelector("img");
-  const source = picture?.querySelector("source");
-  const warm = document.querySelector<HTMLImageElement>(".hero__portrait-warm img");
+const figure = document.querySelector<HTMLElement>(".hero__portrait");
+const plate = figure?.querySelector<HTMLElement>(".hero__portrait-plate");
+const picture = figure?.querySelector<HTMLElement>("picture");
+const img = picture?.querySelector("img");
+const source = picture?.querySelector("source");
+const warm = figure?.querySelector<HTMLImageElement>(".hero__portrait-warm img");
 
-  if (img && source) {
-    const rest = build;
-    source.srcset = `/images/portrait-${rest}-800.webp 800w, /images/portrait-${rest}-1200.webp 1200w`;
-    img.srcset = `/images/portrait-${rest}-1200.png 1200w`;
-    img.src = `/images/portrait-${rest}-1200.png`;
-    /* Every dot build clears to the same plain cutout on a pointer. */
-    if (warm) warm.src = `/images/portrait-${build === "ink" ? "ink" : "clean"}-1200.png`;
-    /* Only the ink plate takes the warm ramp; the pixel and clean plates are untouched. */
-    if (build === "ink") document.documentElement.dataset.portraitInk = "";
-    /* The single-ink field carries the photograph in the dots' alpha, so it needs one
-       asset per ground: light dots on the dark ground, and the same field drawn as ink
-       coverage on paper, where his dark hair prints dense and his lit face sparse.
-       A filter cannot do that swap, because the coverage lives in the alpha channel. */
-    if (build === "dotsb") {
-      document.documentElement.dataset.portraitDots = "ink";
-      const root = document.documentElement;
-      const paint = () => {
-        const ink = root.dataset.theme === "light" ? "b-paper" : "b";
-        source.srcset = `/images/portrait-dots${ink}-800.webp 800w, /images/portrait-dots${ink}-1200.webp 1200w`;
-        img.srcset = `/images/portrait-dots${ink}-1200.png 1200w`;
-        img.src = `/images/portrait-dots${ink}-1200.png`;
-      };
-      paint();
-      new MutationObserver(paint).observe(root, { attributes: true, attributeFilter: ["data-theme"] });
-    }
-  }
+if (img && source) {
+  /* The single-ink field carries the photograph in the dots' alpha, so it needs one asset
+     per ground: light dots on the dark ground, and the same field drawn as ink coverage on
+     paper, where his dark hair prints dense and his lit face sparse. A filter cannot make
+     that swap, because the coverage lives in the alpha channel. */
+  const paintRest = () => {
+    const asset =
+      build === "dotsb"
+        ? document.documentElement.dataset.theme === "light"
+          ? "dotsb-paper"
+          : "dotsb"
+        : build;
+    source.srcset = `/images/portrait-${asset}-800.webp 800w, /images/portrait-${asset}-1200.webp 1200w`;
+    img.srcset = `/images/portrait-${asset}-1200.png 1200w`;
+    img.src = `/images/portrait-${asset}-1200.png`;
+  };
+  paintRest();
+  new MutationObserver(paintRest).observe(document.documentElement, {
+    attributes: true,
+    attributeFilter: ["data-theme"],
+  });
+
+  /* Every build clears to the plain cutout, except the ink plate, which keeps its own. */
+  if (warm) warm.src = `/images/portrait-${build === "ink" ? "ink" : "clean"}-1200.png`;
+  if (build === "ink") document.documentElement.dataset.portraitInk = "";
+}
+
+/* Where there is no pointer, a tap on the plate trades the dots for the photograph and a
+   tap anywhere else trades them back: the same reveal and the same trade back, by touch. */
+if (figure) {
+  const coarse = window.matchMedia("(hover: none)");
+  const set = (on: boolean) => {
+    figure.classList.toggle("is-revealed", on);
+    plate?.setAttribute("aria-pressed", String(on));
+  };
+  const revealed = () => figure.classList.contains("is-revealed");
+
+  document.addEventListener("click", (event) => {
+    if (!coarse.matches) return;
+    if (plate?.contains(event.target as Node)) set(!revealed());
+    else set(false);
+  });
+  document.addEventListener("keydown", (event) => {
+    if (event.key !== "Enter" && event.key !== " ") return;
+    if (!plate || document.activeElement !== plate) return;
+    event.preventDefault();
+    set(!revealed());
+  });
 }

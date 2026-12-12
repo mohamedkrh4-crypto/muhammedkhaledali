@@ -161,20 +161,26 @@
           </filter>
         </svg>
         <figure class="hero__portrait">
-          <div class="hero__portrait-plate">
+          <div
+            class="hero__portrait-plate"
+            tabindex="0"
+            role="button"
+            aria-pressed="false"
+            aria-label="Show the photograph"
+          >
           <picture>
             <source
               type="image/webp"
-              srcset="/images/portrait-pixel-800.webp 800w, /images/portrait-pixel-1200.webp 1200w"
+              srcset="/images/portrait-dotsb-paper-800.webp 800w, /images/portrait-dotsb-paper-1200.webp 1200w"
               sizes="(max-width: 60rem) 100vw, 34rem"
             />
             <img
-              srcset="/images/portrait-pixel-1200.png 1200w"
+              srcset="/images/portrait-dotsb-paper-1200.png 1200w"
               sizes="(max-width: 60rem) 100vw, 34rem"
-              src="/images/portrait-pixel-1200.png"
+              src="/images/portrait-dotsb-paper-1200.png"
               width="1200"
               height="1500"
-              alt="muhammed khaled ali, looking down at his watch in the window light, cut out on the page's paper, pixelated until you come close"
+              alt="muhammed khaled ali, looking down at his watch in the window light, drawn as a field of dots that sharpens to the photograph when you come to it"
               fetchpriority="high"
             />
           </picture>

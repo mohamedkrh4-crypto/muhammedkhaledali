@@ -1507,6 +1507,18 @@ html.is-menu-open body { overflow: hidden; }
      the same field drawn as ink coverage, swapped in when the theme turns, so no filter
      stands between the photograph and what the plate shows. */
 
+  /* A tap where there is no pointer, and the keyboard, make the same trade the pointer
+     makes: the dots go out as the photograph comes in, and the next tap puts them back. */
+  .hero__portrait.is-revealed .hero__portrait-warm,
+  .hero__portrait:focus-within .hero__portrait-warm {
+    opacity: 1;
+  }
+
+  .hero__portrait.is-revealed picture,
+  .hero__portrait:focus-within picture {
+    opacity: 0;
+  }
+
   @media (hover: hover) and (pointer: fine) {
     /* The two states trade places rather than stack: the pixelated plate goes out as the
        clean one comes in, so the mosaic's blockier silhouette never shows round the

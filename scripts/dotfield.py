@@ -2,29 +2,33 @@ from PIL import Image, ImageDraw
 import math, sys
 
 SRC = '/tmp/portrait-clean-alpha.png'
-STEP = 10
+STEP = 10        # the dark ground's grid: 120 dots across the plate
+STEP_PAPER = 12  # paper prints coarser: 100 across, so the marks stay big enough to
+                 # carry his face at phone width, where the 10px grid thinned out
 RADIUS = 0.72
 COVER_FLOOR = 0.12
 LUM_FLOOR = 0.10   # where the darkest dot sits
 LUM_KNEE = 0.38    # only shadows are lifted; mid and high tones are left alone
 CHROMA_KEEP = 1/3
+PAPER_GAMMA = 0.85  # ink coverage is pushed up through the mid-tones; the lit face stays
+                    # sparse and the hair stays short of solid, so texture survives
 
-def sample():
+def sample(step=STEP):
     src = Image.open(SRC).convert('RGBA')
     W, H = src.size
     px = src.load()
     cells = []
-    for j in range(H // STEP):
-        for i in range(W // STEP):
-            x0, y0 = i * STEP, j * STEP
+    for j in range(H // step):
+        for i in range(W // step):
+            x0, y0 = i * step, j * step
             ar = ag = ab = aa = 0
-            for y in range(y0, y0 + STEP):
-                for x in range(x0, x0 + STEP):
+            for y in range(y0, y0 + step):
+                for x in range(x0, x0 + step):
                     r, g, b, a = px[x, y]
                     ar += r * a; ag += g * a; ab += b * a; aa += a
             if aa == 0:
                 continue
-            cov = aa / (255 * STEP * STEP)
+            cov = aa / (255 * step * step)
             if cov < COVER_FLOOR:
                 continue
             cells.append((x0, y0, cov, ar / aa, ag / aa, ab / aa))
@@ -39,7 +43,7 @@ def lift(r, g, b):
         return L, L
     return L, LUM_FLOOR + (LUM_KNEE - LUM_FLOOR) * (L / LUM_KNEE)
 
-def render(size, cells, mode):
+def render(size, cells, mode, step=STEP):
     """mode 'a'  colour kept, chroma pulled to a third
        mode 'b'  one ink, white dots whose alpha carries the photograph, for the dark ground
        mode 'bp' the same field as ink coverage for paper: black dots, alpha is 1 - luminance,
@@ -47,7 +51,7 @@ def render(size, cells, mode):
     out = Image.new('RGBA', size, (0, 0, 0, 0))
     d = ImageDraw.Draw(out)
     for x0, y0, cov, r, g, b in cells:
-        rad = STEP * 0.5 * RADIUS * math.sqrt(cov)
+        rad = step * 0.5 * RADIUS * math.sqrt(cov)
         if rad < 0.8:
             continue
         L, L2 = lift(r, g, b)
@@ -57,16 +61,20 @@ def render(size, cells, mode):
         elif mode == 'b':
             fill = (255, 255, 255, max(0, min(255, int(round(L2 * 255)))))
         else:
-            fill = (0, 0, 0, max(0, min(255, int(round((1 - L2) * 255)))))
-        cx, cy = x0 + STEP / 2, y0 + STEP / 2
+            ink = (1 - L2) ** PAPER_GAMMA
+            fill = (0, 0, 0, max(0, min(255, int(round(ink * 255)))))
+        cx, cy = x0 + step / 2, y0 + step / 2
         d.ellipse((cx - rad, cy - rad, cx + rad, cy + rad), fill=fill)
     return out
 
 if __name__ == '__main__':
-    size, cells = sample()
-    print('cells', len(cells), 'across', size[0] // STEP, file=sys.stderr)
-    for mode, name in (('a', 'a'), ('b', 'b'), ('bp', 'b-paper')):
-        im = render(size, cells, mode)
+    size, cells = sample(STEP)
+    _, cells_paper = sample(STEP_PAPER)
+    print('dark grid', len(cells), 'cells across', size[0] // STEP,
+          '| paper grid', len(cells_paper), 'across', size[0] // STEP_PAPER, file=sys.stderr)
+    for mode, name, grid, step in (('a', 'a', cells, STEP), ('b', 'b', cells, STEP),
+                                   ('bp', 'b-paper', cells_paper, STEP_PAPER)):
+        im = render(size, grid, mode, step)
         im.save(f'/tmp/portrait-dots{name}.png')
         for px in (1200, 800):
             r = im if px == 1200 else im.resize((800, 1000), Image.LANCZOS)
