@@ -1613,6 +1613,39 @@ html.is-menu-open body { overflow: hidden; }
     text-shadow: none;
   }
 
+  /* On a phone one card fills the width, so its own caption would cross the edge of the
+     screen and be cut through its letters. The row keeps one caption docked under it
+     instead: the one for the card in the middle of the screen, whole, changing as the row
+     travels. All four sit in the same grid cell, so the box is always as tall as the
+     longest of them and the row does not shift as the caption changes. */
+  .strip__dock {
+    display: none;
+  }
+
+  .strip__dock-item {
+    display: grid;
+    gap: 0.4rem;
+    grid-area: 1 / 1;
+    visibility: hidden;
+    opacity: 0;
+    transition: opacity 200ms linear, visibility 200ms;
+  }
+
+  .strip__dock-item.is-on {
+    visibility: visible;
+    opacity: 1;
+  }
+
+  @media (max-width: 47.999rem) {
+    .strip[data-pin="on"] .strip__caption {
+      display: none;
+    }
+
+    .strip[data-pin="on"] .strip__dock {
+      display: grid;
+    }
+  }
+
   @media (prefers-reduced-motion: reduce) {
     .wave__l {
       animation: none;
@@ -1686,8 +1719,12 @@ html.is-menu-open body { overflow: hidden; }
     opacity: 1;
   }
 
+  /* The field stays under the photograph when the plate opens. The photograph is already
+     feathered away inside the silhouette, so what is left at the perimeter is the glyph
+     field itself: no photographic edge ever meets the black, which is what the reference
+     does and what the whole cutout crossfading in used to get wrong. */
   .hero__portrait.is-revealed picture {
-    opacity: 0;
+    opacity: 1;
   }
 
   @media (hover: none) {

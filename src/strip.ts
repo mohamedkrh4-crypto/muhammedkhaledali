@@ -17,6 +17,26 @@ export function initStrip() {
 
   const cards = Array.from(track.children) as HTMLElement[];
   const captions = cards.map((card) => card.querySelector<HTMLElement>(".strip__caption"));
+
+  /* The dock under the row. On a phone one card fills the width, so a caption inside the
+     card would be cut by the edge of the screen; the dock carries the caption of the card
+     in the middle instead, whole. Each card's caption is copied in once and all of them
+     share one grid cell, so the dock is as tall as the longest caption at that width and
+     nothing moves as the row travels. */
+  const dock = section.querySelector<HTMLElement>("[data-strip-dock]");
+  const dockItems = dock
+    ? captions.map((caption) => {
+        const item = document.createElement("div");
+        item.className = "strip__dock-item";
+        if (caption) item.innerHTML = caption.innerHTML;
+        dock.append(item);
+        return item;
+      })
+    : [];
+
+  const setDock = (index: number) => {
+    dockItems.forEach((item, i) => item.classList.toggle("is-on", i === index));
+  };
   const reduce = matchMedia("(prefers-reduced-motion: reduce)");
   const wide = matchMedia("(min-width: 48rem)");
   const supported = CSS.supports("position", "sticky") && CSS.supports("height", "100svh");
@@ -67,17 +87,15 @@ export function initStrip() {
      is the higher and more tilted it rides, which is the curve the reference's row has. */
   const place = (progress: number) => {
     const half = viewport.clientWidth / 2;
+    const centres = cards.map((card) => card.offsetLeft + card.offsetWidth / 2 - progress * travel);
     track.style.transform = `translate3d(${-Math.round(progress * travel)}px, 0, 0)`;
     cards.forEach((card, index) => {
-      const centre = card.offsetLeft + card.offsetWidth / 2 - progress * travel;
-      const t = Math.max(-1, Math.min(1, (centre - half) / half));
+      const t = Math.max(-1, Math.min(1, (centres[index] - half) / half));
       const lift = -Math.pow(Math.abs(t), 1.7) * ARC_LIFT;
       card.style.transform = `translate3d(0, ${lift.toFixed(2)}px, 0) rotate(${(t * ARC_TILT).toFixed(2)}deg)`;
 
       /* Where two cards can be whole on the screen at once, a caption only shows while it
-         is whole too, so no line of text is ever cut through its letters. On a phone one
-         card fills the width, so the caption stays and leaves through the edge fade
-         instead of vanishing for most of the travel. */
+         is whole too, so no line of text is ever cut through its letters. */
       const caption = captions[index];
       if (!caption) return;
       if (!wide.matches) {
@@ -88,6 +106,15 @@ export function initStrip() {
       const whole = box.left >= -1 && box.right <= viewport.clientWidth + 1;
       caption.style.opacity = whole ? "1" : "0";
     });
+
+    /* On a phone the dock carries whichever card is nearest the middle of the screen. */
+    if (!wide.matches && dockItems.length) {
+      let nearest = 0;
+      centres.forEach((centre, index) => {
+        if (Math.abs(centre - half) < Math.abs(centres[nearest] - half)) nearest = index;
+      });
+      setDock(nearest);
+    }
   };
 
   const render = () => {
@@ -120,6 +147,7 @@ export function initStrip() {
     pin.style.height = "";
     track.style.transform = "";
     for (const card of cards) card.style.transform = "";
+    setDock(-1);
   };
 
   /* Arrow keys on the row move the page through the hold, so the row is reachable by

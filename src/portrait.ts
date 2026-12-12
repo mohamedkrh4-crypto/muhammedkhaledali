@@ -35,9 +35,15 @@ if (img && source) {
     attributeFilter: ["data-theme"],
   });
 
-  /* The reveal is the photograph from the same source and the same matte as the field, so
-     the plate trades one picture of him for another rather than for an older cutout. */
-  if (warm) warm.src = `/images/portrait-${build === "ink" ? "ink" : "photo"}-1200.png`;
+  /* The reveal is the photograph, already feathered away inside the silhouette, laid over
+     the field rather than instead of it: the glyphs keep the perimeter while the photograph
+     fills the interior. It is a webp for the load, with the png behind it. */
+  if (warm) {
+    const asset = build === "ink" ? "ink" : "photo";
+    warm.srcset = `/images/portrait-${asset}-800.webp 800w, /images/portrait-${asset}-1200.webp 1200w`;
+    warm.sizes = "(max-width: 60rem) 100vw, 34rem";
+    warm.src = `/images/portrait-${asset}-1200.png`;
+  }
   if (build === "ink") document.documentElement.dataset.portraitInk = "";
 }
 

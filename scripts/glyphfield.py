@@ -13,15 +13,23 @@ spread across the figure's own range with its shadows lifted, not crushed to bla
   dark   cream glyphs, nothing else: the photograph belongs to the reveal, not to the rest
   paper  the figure printed as a dark mass with cream glyphs standing on it, which is what
          the reference's pale page shows
+
+Both variants take their silhouette, and therefore their edge, from one decontaminated
+source (/tmp/field-src.png): every see-through pixel on its rim carries the figure's own
+colour rather than the bright room behind him, which is what the old asset's pale ring was.
+The photograph the reveal brings up is /tmp/reveal-src.png, already eroded and feathered
+inside that silhouette, so it is gone before it reaches the edge and a plain crossfade
+gives the reference's behaviour: the glyphs keep the perimeter and the photograph only
+ever appears in the interior.
 """
 import sys
 import numpy as np
+import cv2
 from PIL import Image, ImageDraw, ImageFont
+from scipy import ndimage
 
-INK_MAP = "/tmp/p3-ink.png"
-INK_MAP_PAPER = "/tmp/p3-ink-paper.png"
-ALPHA_MAP = "/tmp/p3-alpha.npy"
-PHOTO = "/tmp/p3-photo.png"
+FIELD_SRC = "/tmp/field-src.png"     # from /downloads/portrait-field-1200-ab6291a3.png
+REVEAL_SRC = "/tmp/reveal-src.png"   # from /downloads/reveal_a-7e083d2e.png
 
 STEP = 8                      # 150 marks across a 1200px plate
 RAMP = ".,:;ilrtfxnzuoeamwBRMW@"
@@ -56,7 +64,6 @@ def frame_alpha(x, y, W, H):
 
 
 def cells(ink, alpha, step):
-    from scipy import ndimage
     H, W = ink.shape
     dist = ndimage.distance_transform_edt(alpha > 0.1)
     out = []
@@ -124,10 +131,72 @@ def draw_field(size, grid, mode, step, seed=0, alpha_map=None):
     return out
 
 
+def tone_maps(src):
+    """The ink map and the silhouette, both read from the decontaminated source."""
+    rgb = np.asarray(src.convert("RGB"), np.float32) / 255.0
+    al = np.asarray(src.split()[-1], np.float32) / 255.0
+    L = 0.2126 * rgb[..., 0] + 0.7152 * rgb[..., 1] + 0.0722 * rgb[..., 2]
+    fig = al > 0.5
+    # spread the figure's own range, lift the shadows so hair keeps its curls, then a touch
+    # of local contrast so strands separate instead of pooling into one dark hole
+    lo, hi = np.percentile(L[fig], 1.0), np.percentile(L[fig], 97.0)
+    ink = np.clip((L - lo) / (hi - lo), 0, 1) ** 0.62
+    blur = cv2.GaussianBlur(ink, (0, 0), 9.0)
+    ink = np.clip(ink + 0.75 * (ink - blur), 0, 1)
+    H = ink.shape[0]
+    hair = np.zeros_like(fig)
+    hair[:int(H * 0.34)] = True
+    hair &= fig
+    ink_paper = ink.copy()          # the pale page prints the hair dark, so it keeps the plain tone
+    ink = np.where(hair, np.clip(ink * 1.45 + 0.05, 0, 0.92), ink)
+    ink = cv2.GaussianBlur(ink, (0, 0), 0.8)
+    return ink, ink_paper, al, rgb
+
+
+def report(field, reveal, ink):
+    """What the numbers say about the edge, printed so the claim can be checked."""
+    a = np.asarray(field.split()[-1], np.float32) / 255.0
+    ra = np.asarray(reveal.split()[-1], np.float32) / 255.0
+    frgb = np.asarray(field.convert("RGB"), np.float32) / 255.0
+    print("field silhouette coverage", round(float((a > 0.5).mean()), 4))
+    ai = np.asarray(field.split()[-1])
+    part = (ai > 0) & (ai < 250)
+    solid = ai >= 250
+    idx = ndimage.distance_transform_edt(~solid, return_distances=False, return_indices=True)
+    near = frgb[idx[0], idx[1]]
+    print("field rim: %d see-through px, mean |rgb - nearest solid| = %.2f/255, "
+          "rim mean rgb %s vs interior %s"
+          % (int(part.sum()),
+             float(np.abs(frgb[part] - near[part]).mean() * 255),
+             np.round(frgb[part].mean(0) * 255, 1),
+             np.round(frgb[solid].mean(0) * 255, 1)))
+    d = ndimage.distance_transform_edt(a > 0.5)
+    inside = d > 0
+    print("reveal alpha: first touch at %.1fpx inside the edge, half at %.1fpx, full at %.1fpx"
+          % (float(d[(ra > 0.01) & inside].min()),
+             float(np.percentile(d[(ra > 0.49) & inside], 1)),
+             float(np.percentile(d[(ra > 0.99) & inside], 1))))
+    for lo, hi in ((0, 4), (4, 8), (8, 12), (12, 20), (20, 30), (30, 40), (40, 56), (56, 80), (80, 400)):
+        m = (d > lo) & (d <= hi)
+        print("   %3d-%3dpx inside: reveal alpha max %.3f mean %.3f"
+              % (lo, hi, float(ra[m].max()), float(ra[m].mean())))
+    rr = np.asarray(reveal.convert("RGB"), np.float32) / 255.0
+    ra8 = np.asarray(reveal.split()[-1])
+    rp = (ra8 > 0) & (ra8 < 250)
+    rs = ra8 >= 250
+    rl = 0.2126 * rr[..., 0] + 0.7152 * rr[..., 1] + 0.0722 * rr[..., 2]
+    print("reveal feather band: mean rgb %s, max luma %.3f | interior mean rgb %s, max luma %.3f"
+          % (np.round(rr[rp].mean(0) * 255, 1), float(rl[rp].max()),
+             np.round(rr[rs].mean(0) * 255, 1), float(rl[rs].max())))
+    print("ink on figure pct 5/50/95",
+          [round(float(np.percentile(ink[a > 0.5], p)), 3) for p in (5, 50, 95)])
+
+
 def main():
-    ink = np.array(Image.open(INK_MAP).convert("L")).astype(np.float32) / 255.0
-    ink_paper = np.array(Image.open(INK_MAP_PAPER).convert("L")).astype(np.float32) / 255.0
-    alpha = np.load(ALPHA_MAP)
+    field = Image.open(FIELD_SRC).convert("RGBA")
+    reveal = Image.open(REVEAL_SRC).convert("RGBA")
+    ink, ink_paper, alpha, _ = tone_maps(field)
+    report(field, reveal, ink)
     size, grid = cells(ink, alpha, STEP)
     _, grid_paper = cells(ink_paper, alpha, STEP)
     print("glyph grid", len(grid), "cells across", size[0] // STEP, file=sys.stderr)
@@ -143,9 +212,8 @@ def main():
             r = im if px == 1200 else im.resize((800, int(800 * im.height / im.width)), Image.LANCZOS)
             r.save(f"public/images/portrait-{names[key]}-{px}.webp", "WEBP", quality=90, method=6)
             r.save(f"public/images/portrait-{names[key]}-{px}.png", "PNG", optimize=True)
-    photo = Image.open(PHOTO).convert("RGBA")
     for px in (1200, 800):
-        r = photo if px == 1200 else photo.resize((800, int(800 * photo.height / photo.width)), Image.LANCZOS)
+        r = reveal if px == 1200 else reveal.resize((800, int(800 * reveal.height / reveal.width)), Image.LANCZOS)
         r.save(f"public/images/portrait-photo-{px}.webp", "WEBP", quality=92, method=6)
         r.save(f"public/images/portrait-photo-{px}.png", "PNG", optimize=True)
     for key, ground, name in (("dark", (10, 10, 11), "glyph-dark"), ("paper", (233, 235, 228), "glyph-paper")):
@@ -153,6 +221,12 @@ def main():
         bg = Image.new("RGBA", plate.size, ground + (255,))
         bg.alpha_composite(plate)
         bg.convert("RGB").save(f"/downloads/{name}-422.png")
+    # the reveal over the field, which is what the plate shows when it is open
+    for key, ground, name in (("dark", (10, 10, 11), "rev-dark"), ("paper", (233, 235, 228), "rev-paper")):
+        bg = Image.new("RGBA", outs[key].size, ground + (255,))
+        bg.alpha_composite(outs[key])
+        bg.alpha_composite(reveal)
+        bg.convert("RGB").resize((422, 528), Image.LANCZOS).save(f"/downloads/{name}-422.png")
     print("written", file=sys.stderr)
 
 
