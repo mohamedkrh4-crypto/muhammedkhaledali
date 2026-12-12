@@ -22,6 +22,7 @@ An item leaves this file only when it is done and live. Live site: https://muham
 | 20 | Instagram row in the contact block, clean URL, handle shown, new tab (12 Dec 15:26) | done: instagram.com/muhammed.khaled_a, value @muhammed.khaled_a, rel noreferrer |
 | 21 | A cursor of his own, not an ordinary one (12 Dec 15:24) | done: registration dot and ring, square over links, dot grid over the grid switch, off on touch and under reduced motion, commit bb32182 |
 | 22 | AI disclosure on the page, framed as light involvement (12 Dec 15:30) | dropped by him at 15:39: no mention of AI on the page. The footer claim "Built by hand" was replaced with a place-and-year line so the page claims no method at all. |
+| 23 | Tab title ends at "front-end developer", nothing after it (12 Dec 15:45) | done: "muhammed khaled ali — front-end developer". Share title, alt text and card image still say dakahlia, left alone on purpose. |
 | 15 | GitHub profile not linked | done: not linked |
 | 16 | Free pages.dev subdomain | done: muhammedkhaledali.pages.dev |
 | 17 | Use every applicable skill, not a subset (12 Dec 13:16) | done: impeccable detector, modern-web-guidance scan, axe, Lighthouse, 390/768/1440 renders, 200% zoom, contrast both themes |
