@@ -904,3 +904,40 @@
     }
   }
 }
+
+@layer motion {
+  @media (prefers-reduced-motion: no-preference) {
+    .hero__line > span {
+      animation: hero-rise 900ms var(--ease-out) both;
+    }
+
+    .hero__line:nth-child(2) > span {
+      animation-delay: 90ms;
+    }
+
+    .hero__foot > * {
+      animation: hero-fade 700ms var(--ease-out) both;
+      animation-delay: 380ms;
+    }
+  }
+
+  @keyframes hero-rise {
+    from {
+      transform: translateY(108%);
+    }
+    to {
+      transform: translateY(0);
+    }
+  }
+
+  @keyframes hero-fade {
+    from {
+      opacity: 0;
+      transform: translateY(18px);
+    }
+    to {
+      opacity: 1;
+      transform: none;
+    }
+  }
+}

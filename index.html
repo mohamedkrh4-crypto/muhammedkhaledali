@@ -100,8 +100,14 @@
 
         <figure class="hero__portrait">
           <picture>
-            <source srcset="/images/hero.webp" type="image/webp" />
+            <source
+              type="image/webp"
+              srcset="/images/hero-800.webp 800w, /images/hero.webp 1200w"
+              sizes="(max-width: 60rem) 100vw, 34rem"
+            />
             <img
+              srcset="/images/hero-800.jpg 800w, /images/hero.jpg 1200w"
+              sizes="(max-width: 60rem) 100vw, 34rem"
               src="/images/hero.jpg"
               width="1200"
               height="1500"
@@ -170,7 +176,7 @@
                   </ul>
                 </div>
                 <dl class="card__facts">
-                  <div><dt>Contrast</dt><dd>Body text at 5.8:1 or better, both themes</dd></div>
+                  <div><dt>Contrast</dt><dd>Body text at 5.7:1 or better, both themes</dd></div>
                   <div><dt>Dark mode</dt><dd>Its own four values, not an inversion</dd></div>
                   <div><dt>Accent</dt><dd>One role only, never as a surface</dd></div>
                 </dl>

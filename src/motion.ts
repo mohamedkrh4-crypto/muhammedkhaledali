@@ -1,0 +1,96 @@
+import gsap from "gsap";
+import ScrollTrigger from "gsap/ScrollTrigger";
+import Lenis from "lenis";
+
+gsap.registerPlugin(ScrollTrigger);
+
+let lenis: Lenis | null = null;
+let started = false;
+
+export function initMotion() {
+  if (started) return;
+  started = true;
+
+  lenis = new Lenis({ duration: 1.05, wheelMultiplier: 0.92, touchMultiplier: 1.6 });
+  lenis.on("scroll", ScrollTrigger.update);
+  gsap.ticker.add((time) => lenis?.raf(time * 1000));
+  gsap.ticker.lagSmoothing(0);
+
+  gsap.to(".progress__bar", {
+    scaleX: 1,
+    ease: "none",
+    scrollTrigger: { start: 0, end: "max", scrub: 0.25 },
+  });
+
+  const cards = gsap.utils.toArray<HTMLElement>(".stack > li > .card");
+
+  cards.forEach((card, index) => {
+    const bits = card.querySelectorAll<HTMLElement>(".card__main > *");
+
+    gsap.from(bits, {
+      y: 26,
+      autoAlpha: 0,
+      duration: 0.7,
+      stagger: 0.07,
+      ease: "power2.out",
+      scrollTrigger: { trigger: card, start: "top 80%", once: true },
+    });
+
+    const next = cards[index + 1];
+    if (!next) return;
+
+    gsap.to(card, {
+      scale: 0.955,
+      y: -14,
+      rotate: -0.4,
+      transformOrigin: "50% 0%",
+      ease: "none",
+      scrollTrigger: { trigger: next, start: "top bottom", end: "top 12%", scrub: true },
+    });
+  });
+
+  cards.forEach((card) => {
+    const link = document.querySelector<HTMLElement>(`.rail a[href="#${card.id}"]`);
+    if (!link) return;
+
+    ScrollTrigger.create({
+      trigger: card,
+      start: "top 55%",
+      end: "bottom 45%",
+      onToggle: (self) => {
+        if (!self.isActive) return;
+        document.querySelectorAll(".rail a").forEach((a) => a.removeAttribute("aria-current"));
+        link.setAttribute("aria-current", "true");
+      },
+    });
+  });
+
+  document.querySelectorAll<HTMLAnchorElement>('.rail a[href^="#"]').forEach((a) => {
+    a.addEventListener("click", (event) => {
+      const target = document.querySelector<HTMLElement>(a.getAttribute("href") ?? "");
+      if (!target || !lenis) return;
+      event.preventDefault();
+      lenis.scrollTo(target, { offset: -84, duration: 1.1 });
+    });
+  });
+
+  const dots = gsap.utils.toArray<HTMLElement>("#dots li");
+  document.getElementById("motion-replay")?.addEventListener("click", () => {
+    gsap.fromTo(
+      dots,
+      { y: 0 },
+      { y: -18, duration: 0.42, ease: "power2.out", stagger: 0.06, yoyo: true, repeat: 1 },
+    );
+  });
+
+  ScrollTrigger.refresh();
+}
+
+export function stopMotion() {
+  if (!started) return;
+  ScrollTrigger.getAll().forEach((t) => t.kill());
+  lenis?.destroy();
+  lenis = null;
+  gsap.globalTimeline.clear();
+  started = false;
+}
