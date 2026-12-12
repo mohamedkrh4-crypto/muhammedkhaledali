@@ -557,13 +557,10 @@ html.is-menu-open body { overflow: hidden; }
       margin-block-start: 0.9rem;
     }
 
-    /* The row still has to hint that it continues, but the fade belongs on the side the
-       row leaves by, not over the card someone is reading. */
+    /* A finger swipe settles on a card's own edge, so the piece someone stopped on is
+       whole: picture, label and line all inside the plate. Proximity, not mandatory, so
+       the row's own drift is never yanked back mid-move. */
     .strip__viewport {
-      mask-image: linear-gradient(to right, #000 0, #000 calc(100% - 2.5rem), transparent);
-      /* A finger swipe settles on a card's own edge, so the piece someone stopped on is
-         whole: picture, label and line all inside the plate. Proximity, not mandatory, so
-         the row's own drift is never yanked back mid-move. */
       scroll-snap-type: x proximity;
     }
 
@@ -1439,6 +1436,16 @@ html.is-menu-open body { overflow: hidden; }
 
   .strip__viewport.is-dragging {
     cursor: grabbing;
+  }
+
+  /* The row fades on the side it leaves by. On a phone the left edge is where someone
+     starts reading, so nothing is masked there: the settled card's label and line are
+     whole, and the right-hand fade is the only hint that the row continues. */
+  @media (max-width: 47.999rem) {
+    .strip__viewport {
+      -webkit-mask-image: linear-gradient(to right, #000 0, #000 calc(100% - 2.5rem), transparent);
+      mask-image: linear-gradient(to right, #000 0, #000 calc(100% - 2.5rem), transparent);
+    }
   }
 
   .strip__track {
