@@ -121,7 +121,7 @@ function setupPinnedCraft(cards: HTMLElement[]) {
     scrollTrigger: {
       trigger: craft,
       start: "top top",
-      end: () => `+=${window.innerHeight * (cards.length * 0.9)}`,
+      end: () => `+=${window.innerHeight * (cards.length * 1.4)}`,
       pin: true,
       pinSpacing: true,
       scrub: 0.6,
@@ -133,29 +133,40 @@ function setupPinnedCraft(cards: HTMLElement[]) {
     },
   });
 
+  // The tone turns with every card: the sheet rises, the theme flips while the sheet
+  // is the only thing on screen, and the sheet falls away onto the new tone. Each flip
+  // gets its own beat, and no card starts dealing in until the sheet is fully gone.
+  const wipe = document.querySelector<HTMLElement>(".wipe");
+  const SHEET = 0.45;
+  const AIR = 0.3;
+
+  const flip = (at: number) => {
+    if (!wipe) return at;
+    timeline.to(wipe, { scaleY: 1, duration: SHEET, ease: "power2.inOut" }, at);
+    timeline.call(() => document.dispatchEvent(new CustomEvent("pin:theme")), undefined, at + SHEET - 0.01);
+    timeline.to(wipe, { scaleY: 0, duration: SHEET, ease: "power2.inOut" }, at + SHEET + 0.02);
+    return at + SHEET * 2 + 0.02;
+  };
+
   // The first card is already in place when the section arrives; the other three deal in.
   gsap.set(cards[0], { xPercent: 0, rotate: 0, opacity: 1 });
+
+  let at = 0.4;
 
   cards.slice(1).forEach((card, i) => {
     const fromLeft = i % 2 === 0;
 
     gsap.set(card, { xPercent: fromLeft ? -132 : 132, rotate: fromLeft ? -6 : 6 });
 
-    timeline.to(card, { xPercent: 0, rotate: 0, duration: 1 }, i);
+    at = flip(at) + AIR;
+    timeline.to(card, { xPercent: 0, rotate: 0, duration: 1 }, at);
     // the card underneath settles back a touch, so the deck reads as stacked
-    timeline.to(cards[i], { scale: 0.965, y: -10, duration: 1 }, i);
+    timeline.to(cards[i], { scale: 0.965, y: -10, duration: 1 }, at);
+    at += 1 + AIR;
   });
 
-  // The page turns over at the end of the deck: a sheet of the current paper rises
-  // to cover the screen, the theme flips while nothing but that sheet is visible, and
-  // the sheet falls away onto the new tone. Text is never half-lit, because it is
-  // never seen during the change.
-  const wipe = document.querySelector<HTMLElement>(".wipe");
-  if (wipe) {
-    timeline.to(wipe, { scaleY: 1, duration: 0.4, ease: "power2.inOut" }, "+=0.05");
-    timeline.call(() => document.dispatchEvent(new CustomEvent("pin:theme")), undefined, ">-0.01");
-    timeline.to(wipe, { scaleY: 0, duration: 0.4, ease: "power2.inOut" }, "+=0.03");
-  }
+  // One last turn after the deck, so the page leaves the pin on its opening tone.
+  flip(at);
 
   timeline.to({}, { duration: 0.6 });
 
