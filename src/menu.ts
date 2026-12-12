@@ -12,7 +12,7 @@ if (masthead) {
   window.addEventListener("resize", reserve);
 }
 const overlay = document.getElementById("site-menu");
-const links = overlay ? Array.from(overlay.querySelectorAll<HTMLAnchorElement>("a")) : [];
+const links = overlay ? Array.from(overlay.querySelectorAll<HTMLElement>("button, a")) : [];
 const page = document.querySelector("main");
 const social = document.querySelector<HTMLElement>(".masthead__social");
 
@@ -48,6 +48,16 @@ if (button && overlay) {
   });
 
   links.forEach((link) => link.addEventListener("click", () => close()));
+
+  /* A section is asked for by name, never by fragment: no address change, no history
+     entry, and the page travels with the same shutter its other in-page links use. */
+  overlay.querySelectorAll<HTMLButtonElement>("button[data-goto]").forEach((item) => {
+    item.addEventListener("click", () => {
+      const id = item.dataset.goto;
+      close();
+      if (id) document.dispatchEvent(new CustomEvent("menu:goto", { detail: id }));
+    });
+  });
 
   document.addEventListener("keydown", (event) => {
     if (!overlay.classList.contains("is-open")) return;

@@ -29,8 +29,6 @@
   <body id="page-top">
     <a class="skip" href="#craft">Skip to content</a>
 
-    <div class="progress" aria-hidden="true"><span class="progress__bar" id="progress-bar"></span></div>
-
     <div class="grid-overlay" id="grid-overlay" aria-hidden="true">
       <div class="grid-overlay__inner">
         <span></span><span></span><span></span><span></span><span></span><span></span>
@@ -80,23 +78,18 @@
         </li>
       </ul>
       </div>
-      <nav class="masthead__nav" aria-label="Sections">
-        <a href="#craft">Craft</a>
-        <a href="#approach">Approach</a>
-        <a href="#numbers">Numbers</a>
-        <a href="#contact">Contact</a>
-      </nav>
       <button class="masthead__menu" type="button" aria-label="Menu" aria-expanded="false" aria-controls="site-menu">
         <span></span><span></span><span></span>
       </button>
+      <div class="progress" aria-hidden="true"><span class="progress__bar" id="progress-bar"></span></div>
     </header>
 
     <div class="site-menu" id="site-menu" role="dialog" aria-modal="true" aria-label="Sections" aria-hidden="true" inert>
-      <nav class="site-menu__inner">
-        <a class="site-menu__link" href="#craft">Craft</a>
-        <a class="site-menu__link" href="#approach">Approach</a>
-        <a class="site-menu__link" href="#numbers">Numbers</a>
-        <a class="site-menu__link" href="#contact">Contact</a>
+      <nav class="site-menu__inner" aria-label="Sections">
+        <button class="site-menu__link" type="button" data-goto="craft">Craft</button>
+        <button class="site-menu__link" type="button" data-goto="approach">Approach</button>
+        <button class="site-menu__link" type="button" data-goto="numbers">Numbers</button>
+        <button class="site-menu__link" type="button" data-goto="contact">Contact</button>
         <a class="site-menu__link site-menu__link--accent" href="https://wa.me/201094606019" target="_blank" rel="noreferrer">Start a conversation →</a>
       </nav>
     </div>

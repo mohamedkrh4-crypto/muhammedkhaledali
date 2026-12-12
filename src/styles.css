@@ -190,13 +190,16 @@
     transform: translateY(0);
   }
 
+  /* The reading position sits on the header's lower edge and travels with it, so it is
+     always visible and never draws a rule across the top of the page. */
   .progress {
-    position: fixed;
+    position: absolute;
     inset-inline: 0;
-    top: 0;
-    z-index: 15;
+    inset-block-end: -1px;
+    z-index: 1;
     height: 2px;
     background: transparent;
+    pointer-events: none;
   }
 
   .progress__bar {
@@ -283,41 +286,10 @@
     display: block;
   }
 
-  .masthead__nav {
-    display: flex;
-    gap: clamp(0.9rem, 2vw, 1.9rem);
-    font-family: var(--font-mono);
-    font-size: var(--step--1);
-    letter-spacing: 0.01em;
-  }
 
-  .masthead__nav a {
-    position: relative;
-    padding-block: 0.35rem;
-    color: var(--ink-soft);
-  }
 
-  .masthead__nav a::after {
-    content: "";
-    position: absolute;
-    inset-inline: 0;
-    bottom: 0.15rem;
-    height: 1px;
-    background: currentColor;
-    transform: scaleX(0);
-    transform-origin: 0 50%;
-    transition: transform 220ms var(--ease-expo);
-  }
 
-  .masthead__nav a:hover,
-  .masthead__nav a:focus-visible {
-    color: var(--ink);
-  }
 
-  .masthead__nav a:hover::after,
-  .masthead__nav a:focus-visible::after {
-    transform: scaleX(1);
-  }
 
   /* The three bars, the X they become, and the menu the X closes. */
   .masthead__menu {
@@ -367,6 +339,11 @@
 
   .site-menu__link {
     width: max-content;
+    padding: 0;
+    border: 0;
+    background: none;
+    cursor: pointer;
+    text-align: start;
     max-width: 100%;
     font-family: var(--font-serif);
     font-size: clamp(2rem, 6vw, 4.5rem);
@@ -1065,32 +1042,8 @@
   }
 
   @media (max-width: 47.999rem) {
-    /* The sections keep their names on a phone: a second row of the same four links, so
-       nothing a desktop visitor can do is missing here. */
-    .masthead {
-      flex-wrap: wrap;
-      height: auto;
-      padding-block: 0.4rem 0;
-      row-gap: 0;
-    }
-
-    .masthead__start {
-      min-height: 3.1rem;
-    }
-
-    .masthead__nav {
-      order: 3;
-      flex-basis: 100%;
-      justify-content: space-between;
-      gap: 0;
-      padding-block: 0.45rem 0.6rem;
-      font-size: 0.78rem;
-      border-top: 1px solid var(--rule);
-    }
-
-    .masthead__nav a {
-      padding-block: 0.3rem;
-    }
+    /* One row on a phone: the mark, the two icons, the button. The sections live behind
+       the button, so nothing a desktop visitor can do is missing here. */
 
     /* The reference centres its menu on a phone and drops the hover slide there. */
     .site-menu {
@@ -1105,6 +1058,13 @@
 
     .site-menu__link {
       text-align: center;
+    }
+
+    /* The call to action is a line, not a fourth heading: at heading size it reached both
+       edges of the screen and read as though it sat in a different column. */
+    .site-menu__link--accent {
+      font-size: clamp(1.05rem, 4.6vw, 1.45rem);
+      margin-block-start: 1.1rem;
     }
 
     .site-menu__link:hover,
@@ -1425,9 +1385,6 @@
 
 @layer cursor {
   @media (hover: hover) and (pointer: fine) {
-    .masthead__nav a { transition: color 200ms var(--ease-expo); }
-    .masthead__nav a:hover:not(:focus-visible) { color: var(--accent); }
-    .masthead__nav a:hover:not(:focus-visible)::after { transform: scaleX(0); }
 
     :is(.rail button, .card__link, .contact__links a) {
       opacity: 0.9;

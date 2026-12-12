@@ -206,7 +206,11 @@ async function jumpTo(target: HTMLElement, isTop: boolean) {
   if (jumping) return;
   jumping = true;
   const land = () => {
-    const y = isTop ? 0 : Math.round(target.getBoundingClientRect().top + window.scrollY);
+    // The masthead is fixed over the page, so a section has to stop clear of it.
+    const masthead = document.querySelector<HTMLElement>(".masthead");
+    const y = isTop
+      ? 0
+      : Math.round(target.getBoundingClientRect().top + window.scrollY - (masthead?.offsetHeight ?? 0));
     if (motion && !reducedMotion.matches) {
       motion.landJump(y);
       const preferred = localStorage.getItem("theme");
@@ -264,6 +268,11 @@ if (location.hash) {
   history.replaceState(null, "", location.pathname + location.search);
   window.scrollTo(0, 0);
 }
+
+document.addEventListener("menu:goto", (event) => {
+  const target = document.getElementById((event as CustomEvent<string>).detail);
+  if (target) void jumpTo(target, false);
+});
 
 const topLink = document.querySelector<HTMLAnchorElement>(".colophon__top");
 topLink?.addEventListener("click", (event) => {
