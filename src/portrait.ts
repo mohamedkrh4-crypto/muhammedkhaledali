@@ -17,5 +17,7 @@ if (build) {
     img.src = `/images/portrait-${build}-1200.jpg`;
     /* Only the ink build is already ink on paper; the others take the at-rest proof. */
     if (build !== "ink-pixel") delete document.documentElement.dataset.portraitInk;
+    /* The warmth belongs to the ink build; a review build shows only its own plate. */
+    picture?.querySelector(".hero__portrait-warm")?.remove();
   }
 }

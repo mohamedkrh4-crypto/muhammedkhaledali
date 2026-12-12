@@ -1032,11 +1032,35 @@
 
   .press-proof-defs { position: absolute; }
 
-  .hero__portrait picture {
+  /* The plate holds two copies of the same portrait: the ink at rest, and a warm copy
+     laid exactly over it that comes up in opacity. A filter cannot fade between two
+     ramps, so the fade is the plate's, not the filter's. */
+  .hero__portrait-plate {
+    position: relative;
     display: block;
     overflow: clip;
     border-radius: var(--radius);
     background: var(--paper);
+  }
+
+  .hero__portrait picture {
+    display: block;
+  }
+
+  .hero__portrait-warm {
+    position: absolute;
+    inset: 0;
+    display: block;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 420ms cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  .hero__portrait-warm img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    filter: url(#portrait-red);
   }
 
   .hero__portrait img {
@@ -1446,20 +1470,33 @@
 
   /* The ink plate is the resting state, so the warmth is scoped to that build and stays
      out of the way of whichever review build is being judged. */
-  html[data-portrait-ink] .hero__portrait img {
-    transition: filter 260ms linear;
+  /* The warm copy is the same plate through the red ramp. It has to be named here, after
+     the at-rest proof rule, or the proof wins on source order and the fade shows nothing. */
+  html[data-portrait-ink] .hero__portrait-warm img {
+    filter: url(#portrait-red);
   }
 
   @media (hover: hover) and (pointer: fine) {
-    html[data-portrait-ink] .hero__portrait:hover img,
-    html[data-portrait-ink] .hero__portrait:focus-within img {
-      filter: url(#portrait-red);
+    html[data-portrait-ink] .hero__portrait:hover .hero__portrait-warm,
+    html[data-portrait-ink] .hero__portrait:focus-within .hero__portrait-warm {
+      opacity: 1;
     }
   }
 
   @media (hover: none) {
-    html[data-portrait-ink] .hero__portrait img {
+    html[data-portrait-ink] .hero__portrait-warm {
+      opacity: 1;
+      transition: none;
+    }
+
+    html[data-portrait-ink] .hero__portrait-warm img {
       filter: url(#portrait-mid);
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .hero__portrait-warm {
+      transition: none;
     }
   }
 
