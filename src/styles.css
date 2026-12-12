@@ -218,10 +218,15 @@
   main {
     max-width: 96rem;
     margin-inline: auto;
+    padding-block-start: var(--masthead-space, calc(var(--masthead-h) + 1px));
   }
 
+  /* Fixed, so it can leave at a place rather than leave with the page. The body keeps
+     the same height it took in the flow, so the first screen is unchanged. */
   .masthead {
-    position: relative;
+    position: fixed;
+    inset-block-start: 0;
+    inset-inline: 0;
     z-index: 10;
     display: flex;
     align-items: center;
@@ -231,6 +236,16 @@
     max-width: 96rem;
     margin-inline: auto;
     border-bottom: 1px solid var(--rule);
+    background: var(--paper);
+    transition: transform 0.45s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.45s ease;
+  }
+
+  /* The one place it disappears: inside the pinned deck, once the deck's own travel
+     passes 60px. It comes back the moment the visitor leaves that section. */
+  .masthead.is-hidden {
+    transform: translateY(-100%);
+    opacity: 0;
+    pointer-events: none;
   }
 
   .masthead__mark {
@@ -303,6 +318,69 @@
   .masthead__nav a:focus-visible::after {
     transform: scaleX(1);
   }
+
+  /* The three bars, the X they become, and the menu the X closes. */
+  .masthead__menu {
+    display: inline-flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 5px;
+    width: 36px;
+    height: 36px;
+    padding: 6px;
+    border: 0;
+    background: none;
+    color: var(--ink);
+    cursor: pointer;
+  }
+
+  .masthead__menu span {
+    display: block;
+    width: 22px;
+    height: 2px;
+    border-radius: 2px;
+    background: currentColor;
+    transform-origin: center;
+    transition: transform 0.32s cubic-bezier(0.23, 1, 0.32, 1), opacity 0.25s ease, width 0.25s ease;
+  }
+
+  .masthead__menu.is-open span:nth-child(1) { transform: translateY(7px) rotate(45deg); }
+  .masthead__menu.is-open span:nth-child(2) { opacity: 0; width: 0; }
+  .masthead__menu.is-open span:nth-child(3) { transform: translateY(-7px) rotate(-45deg); }
+
+  .site-menu {
+    position: fixed;
+    inset: 0;
+    z-index: 9;
+    display: flex;
+    align-items: center;
+    padding: clamp(4rem, 10vh, 7rem) var(--gutter);
+    background: var(--paper);
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.35s cubic-bezier(0.23, 1, 0.32, 1);
+  }
+
+  .site-menu.is-open { opacity: 1; pointer-events: auto; }
+
+  .site-menu__inner { display: flex; flex-direction: column; gap: 0.6rem; }
+
+  .site-menu__link {
+    width: max-content;
+    max-width: 100%;
+    font-family: var(--font-serif);
+    font-size: clamp(2rem, 6vw, 4.5rem);
+    line-height: 1.1;
+    letter-spacing: -0.01em;
+    color: var(--ink);
+    opacity: 0.55;
+    transition: opacity 0.2s ease, transform 0.2s ease;
+  }
+
+  .site-menu__link:hover,
+  .site-menu__link:focus-visible { opacity: 1; transform: translateX(12px); }
+
+  .site-menu__link--accent { margin-block-start: 0.75rem; color: var(--accent); opacity: 0.92; }
 
   .theme {
     display: inline-flex;
@@ -1012,6 +1090,26 @@
 
     .masthead__nav a {
       padding-block: 0.3rem;
+    }
+
+    /* The reference centres its menu on a phone and drops the hover slide there. */
+    .site-menu {
+      justify-content: center;
+      text-align: center;
+    }
+
+    .site-menu__inner {
+      align-items: center;
+      width: 100%;
+    }
+
+    .site-menu__link {
+      text-align: center;
+    }
+
+    .site-menu__link:hover,
+    .site-menu__link:focus-visible {
+      transform: none;
     }
 
     .hero__name {

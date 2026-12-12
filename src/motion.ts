@@ -161,6 +161,10 @@ function setupScrollDeck(cards: HTMLElement[]) {
   flipOnceOnScroll(last, "bottom 45%");
 }
 
+function setMastheadHidden(hidden: boolean) {
+  document.querySelector(".masthead")?.classList.toggle("is-hidden", hidden);
+}
+
 function setupPinnedCraft(cards: HTMLElement[]) {
   const craft = document.querySelector<HTMLElement>(".craft");
   const rail = document.querySelectorAll<HTMLButtonElement>(".rail button");
@@ -188,7 +192,10 @@ function setupPinnedCraft(cards: HTMLElement[]) {
       invalidateOnRefresh: true,
       onUpdate: (self) => {
         setActive(Math.min(cards.length - 1, Math.round(self.progress * (cards.length - 1))));
+        setMastheadHidden(self.progress * (self.end - self.start) > 60);
       },
+      onLeave: () => setMastheadHidden(false),
+      onLeaveBack: () => setMastheadHidden(false),
     },
   });
 
