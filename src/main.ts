@@ -6,6 +6,7 @@ import "./styles.css";
 import "./call";
 import "./menu";
 import "./stroke";
+import "./portrait";
 import { initCursor, stopCursor } from "./cursor";
 
 const root = document.documentElement;

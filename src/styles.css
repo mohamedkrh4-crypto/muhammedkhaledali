@@ -1041,7 +1041,9 @@
 
   .hero__portrait img {
     display: block;
-    filter: url(#press-proof);
+    /* The at-rest plate. The ink build carries its own ink, so it needs no proof here;
+       the review builds fall back to the page's existing press proof. */
+    filter: var(--portrait-rest, url(#press-proof));
     width: 100%;
     height: auto;
     border-radius: var(--radius);
@@ -1438,19 +1440,25 @@
   /* The portrait holds the page's ink at rest. A pointer passing over it warms the
      whole plate to the accent red; a touch screen gets the same warmth at half
      strength, because there is no hover to end it. */
-  .hero__portrait img {
-    transition: filter 240ms linear;
+  html[data-portrait-ink] {
+    --portrait-rest: none;
+  }
+
+  /* The ink plate is the resting state, so the warmth is scoped to that build and stays
+     out of the way of whichever review build is being judged. */
+  html[data-portrait-ink] .hero__portrait img {
+    transition: filter 260ms linear;
   }
 
   @media (hover: hover) and (pointer: fine) {
-    .hero__portrait:hover img,
-    .hero__portrait:focus-within img {
+    html[data-portrait-ink] .hero__portrait:hover img,
+    html[data-portrait-ink] .hero__portrait:focus-within img {
       filter: url(#portrait-red);
     }
   }
 
   @media (hover: none) {
-    .hero__portrait img {
+    html[data-portrait-ink] .hero__portrait img {
       filter: url(#portrait-mid);
     }
   }
