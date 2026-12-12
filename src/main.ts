@@ -4,7 +4,6 @@ import "@fontsource/ibm-plex-mono/400.css";
 import "@fontsource/ibm-plex-mono/500.css";
 import "./styles.css";
 import { initCursor, stopCursor } from "./cursor";
-import { buildStrip, initStrip, stopStrip } from "./strip";
 
 const root = document.documentElement;
 const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
@@ -134,14 +133,9 @@ gridButton?.addEventListener("click", () => {
 
 let motion: typeof import("./motion") | null = null;
 
-// The strip's markup comes from the data file, so it exists whether or not motion runs.
-buildStrip();
-
 async function loadMotion() {
   if (reducedMotion.matches) return;
   motion ??= await import("./motion");
-  if (reducedMotion.matches) return;
-  initStrip();
   motion.initMotion();
 }
 
@@ -155,20 +149,12 @@ window.addEventListener("load", () => {
 // Crossing the pinned-section breakpoint changes how the cards work, so the motion
 // module is rebuilt rather than patched.
 window.matchMedia("(min-width: 60rem)").addEventListener("change", async () => {
-  stopStrip();
-  motion?.stopMotion();
-  await loadMotion();
-});
-
-window.matchMedia("(min-width: 900px) and (min-height: 660px)").addEventListener("change", async () => {
-  stopStrip();
   motion?.stopMotion();
   await loadMotion();
 });
 
 reducedMotion.addEventListener("change", async () => {
   if (reducedMotion.matches) {
-    stopStrip();
     motion?.stopMotion();
     stopCursor();
     return;
@@ -227,3 +213,40 @@ if (location.hash) {
   history.replaceState(null, "", location.pathname + location.search);
   window.scrollTo(0, 0);
 }
+
+const topLink = document.querySelector<HTMLAnchorElement>(".colophon__top");
+const topShutter = document.querySelector<HTMLElement>(".top-shutter");
+let returning = false;
+topLink?.addEventListener("click", async (event) => {
+  if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+  event.preventDefault();
+  if (returning) return;
+  const land = () => {
+    const move = () => {
+      window.scrollTo({ top: 0, behavior: "instant" });
+      document.dispatchEvent(new CustomEvent("jump:landed", { detail: { y: 0 } }));
+    };
+    move();
+    const heading = document.querySelector<HTMLElement>(".hero h1");
+    heading?.setAttribute("tabindex", "-1");
+    heading?.focus({ preventScroll: true });
+    move();
+  };
+  if (!topShutter || reducedMotion.matches || !topShutter.animate) { land(); return; }
+  returning = true;
+  const cover = topShutter.animate([{ transform: "scaleY(0)" }, { transform: "scaleY(1)" }], {
+    duration: 260, fill: "forwards", easing: "cubic-bezier(.55,.05,.68,.19)",
+  });
+  try {
+    await cover.finished;
+    land();
+    cover.cancel();
+    const reveal = topShutter.animate([{ transform: "scaleY(1)" }, { transform: "scaleY(0)" }], {
+      duration: 260, easing: "cubic-bezier(.16,1,.3,1)",
+    });
+    await reveal.finished;
+  } finally {
+    cover.cancel();
+    returning = false;
+  }
+});

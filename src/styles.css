@@ -1265,7 +1265,7 @@
 
   /* Live: the head stays on screen with the pictures, so the sentence that says what
      these are never leaves while a visitor is looking at one. */
-  .studies.is-live {
+  .is-live .studies {
     padding-block-end: 0;
   }
 
@@ -1291,7 +1291,7 @@
   }
 
   .is-live .study {
-    width: min(clamp(15rem, 26vw, 23rem), 43vh);
+    width: clamp(15rem, 26vw, 23rem);
   }
 
   @media (max-width: 899px) {
@@ -1330,5 +1330,31 @@
       opacity: 1;
       transform: translateX(8px);
     }
+  }
+}
+
+@layer components {
+  .colophon__top {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.6rem;
+    margin-inline-start: auto;
+    align-self: center;
+    min-height: 2.75rem;
+    padding-inline: 0.9rem;
+    border: 1px solid var(--rule-strong);
+    border-radius: 100px;
+    color: var(--ink);
+  }
+
+  .colophon__top:hover { color: var(--accent); }
+  .top-shutter {
+    position: fixed;
+    inset: 0;
+    z-index: 901;
+    pointer-events: none;
+    background: var(--ink);
+    transform-origin: 50% 100%;
+    transform: scaleY(0);
   }
 }
