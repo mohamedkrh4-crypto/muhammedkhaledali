@@ -8,6 +8,7 @@ import "./menu";
 import "./stroke";
 import "./portrait";
 import { initCursor, stopCursor } from "./cursor";
+import { installEntryGate } from "./fullscreen";
 import { initStrip } from "./strip";
 
 const root = document.documentElement;
@@ -287,3 +288,6 @@ topLink?.addEventListener("click", (event) => {
 
 /* The work row runs on its own, so it is started once the page is parsed. */
 initStrip();
+
+/* The first gesture takes the page fullscreen, once per load. */
+installEntryGate();
