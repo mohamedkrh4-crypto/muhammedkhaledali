@@ -12,6 +12,14 @@ let deckCards: HTMLElement[] = [];
 let deckSettled: number[] = [];
 const deckWipes = new Set<gsap.core.Timeline>();
 
+/* An open menu holds the page still. Lenis owns the scroll, so overflow alone does not
+   stop it: the wheel is swallowed by the scroller before the browser ever sees a scroll. */
+export function holdScroll(hold: boolean) {
+  if (!lenis) return;
+  if (hold) lenis.stop();
+  else lenis.start();
+}
+
 export function landJump(y: number) {
   for (const wipe of deckWipes) wipe.kill();
   deckWipes.clear();

@@ -356,12 +356,22 @@
     transition: opacity 0.2s ease, transform 0.2s ease;
   }
 
+  /* Two signals, kept apart on purpose: the section you are in is bright and indented and
+     stays that way once the pointer leaves; hovering only brightens, and never takes the
+     indent, so the indent alone means "you are here". */
   .site-menu__link:hover,
-  .site-menu__link:focus-visible { opacity: 1; transform: translateX(12px); }
+  .site-menu__link:focus-visible { opacity: 1; transform: none; }
+
+  .site-menu__link.is-active { opacity: 1; transform: translateX(12px); }
 
   .site-menu__link--accent { margin-block-start: 0.75rem; color: var(--accent); opacity: 0.92; }
 
-  .theme {
+  /* The page does not move behind an open menu: the mark on the menu stays true because
+   nothing underneath it can change while it is up. */
+html.is-menu-open,
+html.is-menu-open body { overflow: hidden; }
+
+.theme {
     display: inline-flex;
     align-items: center;
     gap: 0.5rem;
@@ -1154,8 +1164,11 @@
       margin-block-start: 1.1rem;
     }
 
+    /* Centred text has no left edge to indent from, so on a phone the current section is
+       carried by brightness alone. */
     .site-menu__link:hover,
-    .site-menu__link:focus-visible {
+    .site-menu__link:focus-visible,
+    .site-menu__link.is-active {
       transform: none;
     }
 
