@@ -51,6 +51,7 @@
     --rule: color-mix(in oklab, var(--ink) 11%, transparent);
     --rule-strong: color-mix(in oklab, var(--ink) 20%, transparent);
     --accent: #7a1f2b;
+    --fringe: #2f6f7a;
     --accent-contrast: #fdf7f4;
 
     --font-display: "Archivo Variable", "Helvetica Neue", Arial, sans-serif;
@@ -93,6 +94,7 @@
     --rule: color-mix(in oklab, var(--ink) 9%, transparent);
     --rule-strong: color-mix(in oklab, var(--ink) 18%, transparent);
     --accent: #e58a93;
+    --fringe: #7fc9cf;
     --accent-contrast: #1a1917;
   }
 }
@@ -387,6 +389,54 @@
     grid-template-columns: repeat(12, minmax(0, 1fr));
     gap: var(--gap);
     padding-block: clamp(2rem, 6vw, 4.5rem) clamp(1.5rem, 3vw, 2.5rem);
+  }
+
+  .hero {
+    --stroke-ink: 0;
+    --stroke-shift: 0px;
+  }
+
+  /* The name and the line under it take a displaced outline that follows the pointer: a red
+     copy and a cyan copy a hair apart, both pushed through the same turbulence, and both
+     revealed only inside a soft patch that trails the hand. */
+  .hero__stroke {
+    position: absolute;
+    inset: 0;
+    margin: 0;
+    color: transparent;
+    pointer-events: none;
+    user-select: none;
+    opacity: var(--stroke-ink);
+    filter: url(#hero-stroke);
+    -webkit-mask-image: radial-gradient(
+      circle var(--sr, 180px) at var(--sx, 50%) var(--sy, 50%),
+      #000 0%,
+      rgba(0, 0, 0, 0.55) 40%,
+      rgba(0, 0, 0, 0.18) 62%,
+      transparent 78%
+    );
+    mask-image: radial-gradient(
+      circle var(--sr, 180px) at var(--sx, 50%) var(--sy, 50%),
+      #000 0%,
+      rgba(0, 0, 0, 0.55) 40%,
+      rgba(0, 0, 0, 0.18) 62%,
+      transparent 78%
+    );
+  }
+
+  .hero__stroke--red {
+    -webkit-text-stroke: 1.6px var(--accent);
+    transform: translate3d(calc(var(--stroke-shift) * -1), 0, 0);
+  }
+
+  .hero__stroke--cyan {
+    -webkit-text-stroke: 1.6px var(--fringe);
+    transform: translate3d(var(--stroke-shift), 0, 0);
+  }
+
+  .hero__lede .hero__stroke--red,
+  .hero__lede .hero__stroke--cyan {
+    -webkit-text-stroke-width: 0.7px;
   }
 
   .hero__name {
