@@ -5,7 +5,7 @@ MSG = sys.argv[1] if len(sys.argv) > 1 else "Update"
 FILES = ["index.html", "src/styles.css", "src/main.ts", "src/motion.ts", "public/og.png",
          "public/robots.txt", "public/images/hero-800.jpg", "public/images/hero-800.webp",
          "og.html", "scripts/og.mjs", "scripts/audit.mjs", "scripts/mobile.mjs", "scripts/shots.mjs",
-         "scripts/metrics.mjs", "package.json", "package-lock.json", "note.md", "site.json", "vite.config.ts", "scripts/focus-check.mjs", "scripts/measure.mjs", "scripts/pin-check.mjs", "scripts/zoom-check.mjs", "scripts/live-check.mjs", "scripts/contact-shots.mjs", "scripts/record-pin.mjs", "scripts/pin-sweep.mjs", "scripts/pin-live.mjs", "scripts/deploy.py", "src/cursor.ts", "scripts/cursor-check.mjs", "scripts/cursor-click.mjs", "scripts/cursor-gridclick.mjs", "scripts/cursor-shots.mjs", "scripts/record-cursor.mjs", "scripts/study-ref.mjs", "scripts/study-ref2.mjs", "scripts/serif-compare.mjs"]
+         "scripts/metrics.mjs", "package.json", "package-lock.json", "note.md", "site.json", "vite.config.ts", "scripts/focus-check.mjs", "scripts/measure.mjs", "scripts/pin-check.mjs", "scripts/zoom-check.mjs", "scripts/live-check.mjs", "scripts/contact-shots.mjs", "scripts/record-pin.mjs", "scripts/pin-sweep.mjs", "scripts/pin-live.mjs", "scripts/deploy.py", "src/cursor.ts", "scripts/cursor-check.mjs", "scripts/cursor-click.mjs", "scripts/cursor-gridclick.mjs", "scripts/cursor-shots.mjs", "scripts/record-cursor.mjs", "scripts/study-ref.mjs", "scripts/study-ref2.mjs", "scripts/serif-compare.mjs", "scripts/header-shots.mjs", "scripts/icon-zoom.mjs", "scripts/footer-shot.mjs"]
 
 def gh(*args, inp=None):
     r = subprocess.run(["gh", *args], capture_output=True, text=True, input=inp)
