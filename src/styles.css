@@ -1121,8 +1121,7 @@ html.is-menu-open body { overflow: hidden; }
     display: none;
   }
 
-  .hero__portrait.is-revealed .hero__portrait-drift,
-  .hero__portrait:focus-within .hero__portrait-drift {
+  .hero__portrait.is-revealed .hero__portrait-drift {
     animation: none;
     opacity: 0;
   }
@@ -1548,34 +1547,14 @@ html.is-menu-open body { overflow: hidden; }
 
   /* A tap where there is no pointer, and the keyboard, make the same trade the pointer
      makes: the dots go out as the photograph comes in, and the next tap puts them back. */
-  .hero__portrait.is-revealed .hero__portrait-warm,
-  .hero__portrait:focus-within .hero__portrait-warm {
+  /* A click trades the type field for the photograph and the field comes back when the
+     pointer leaves, so the plate never opens under a passing pointer. */
+  .hero__portrait.is-revealed .hero__portrait-warm {
     opacity: 1;
   }
 
-  .hero__portrait.is-revealed picture,
-  .hero__portrait:focus-within picture {
+  .hero__portrait.is-revealed picture {
     opacity: 0;
-  }
-
-  @media (hover: hover) and (pointer: fine) {
-    /* The two states trade places rather than stack: the pixelated plate goes out as the
-       clean one comes in, so the mosaic's blockier silhouette never shows round the
-       sharper edge once the fade has finished. */
-    .hero__portrait:hover .hero__portrait-warm,
-    .hero__portrait:focus-within .hero__portrait-warm {
-      opacity: 1;
-    }
-
-    .hero__portrait:hover picture,
-    .hero__portrait:focus-within picture {
-      opacity: 0;
-    }
-
-    .hero__portrait:hover .hero__portrait-drift {
-      animation: none;
-      opacity: 0;
-    }
   }
 
   @media (hover: none) {

@@ -1,52 +1,63 @@
 """The glyph field: the portrait drawn as a grid of tiny typographic characters.
 
-The reference portrait is not made of round dots. At 1:1 its marks are letterforms, so the
-figure reads as a mass of type with light inside it. This renders the same idea from a
-graded portrait: one cell per mark, the character chosen by how much light lands there, and
-the mark's alpha carrying the tone.
+At 1:1 the reference's marks are letterforms, so the figure reads as a mass of type with
+light inside it. This draws the same idea from a graded portrait: one cell per mark, the
+character picked by how much light lands there, the mark's alpha carrying the tone.
 
-  dark   cream glyphs on a near-black ground, the field thinning out at the silhouette
+The field is drawn on a transparent ground, so the page's own black is what sits between the
+marks and there is no plate edge to see. The silhouette lets go twice over: the marks thin
+out with distance from the edge, and their alpha falls to nothing there, so a shoulder or an
+arm leaves the frame instead of being cut by it. Hair keeps its curls because the ink map is
+spread across the figure's own range with its shadows lifted, not crushed to black.
+
+  dark   cream glyphs, nothing else: the photograph belongs to the reveal, not to the rest
   paper  the figure printed as a dark mass with cream glyphs standing on it, which is what
-         the reference's pale page shows: a dark mass with light marks, not dark marks on a
-         pale field
-
-Two dark frames with different jitter make the resting drift; nothing else differs between
-them, so the crossfade reads as the marks moving.
+         the reference's pale page shows
 """
-import math
 import sys
 import numpy as np
 from PIL import Image, ImageDraw, ImageFont
 
-SRC_DARK = sys.argv[1]
-SRC_PAPER = sys.argv[2] if len(sys.argv) > 2 else SRC_DARK
+INK_MAP = "/tmp/p3-ink.png"
+INK_MAP_PAPER = "/tmp/p3-ink-paper.png"
+ALPHA_MAP = "/tmp/p3-alpha.npy"
+PHOTO = "/tmp/p3-photo.png"
 
 STEP = 8                      # 150 marks across a 1200px plate
 RAMP = ".,:;ilrtfxnzuoeamwBRMW@"
 FONT_PATH = "/usr/share/fonts/truetype/dejavu/DejaVuSansMono.ttf"
 INK = (255, 246, 234)         # the cream of the reference's marks
-MASS = (17, 16, 15)           # the dark mass the pale page prints the figure as
+MASS = (15, 14, 13)           # the dark mass the pale page prints the figure as
 
-KNEE = 0.02                   # below this luminance a cell carries almost no type
-SPAN = 0.55
-GAMMA = 0.72
-ALPHA_FLOOR = 0.30            # every cell in the figure prints something, so it reads as a mass
+ALPHA_FLOOR = 0.34            # every cell in the figure prints something, so it reads as a mass
 EDGE_IN = 1.0                 # how the field lets go at the silhouette
-EDGE_OUT = 22.0
-EDGE_POWER = 0.85
-PAPER_EDGE_OUT = 46.0
-PAPER_EDGE_POWER = 1.45
-PAPER_VFADE = (0.60, 0.98)    # the pale state lets go at the bottom over a long run
+EDGE_OUT = 34.0
+EDGE_POWER = 1.05
+PAPER_EDGE_OUT = 40.0
+PAPER_EDGE_POWER = 1.15
+PAPER_VFADE = (0.62, 0.98)
+# the source frame cuts both arms at the sides and the sweater at the bottom; those edges
+# dissolve over a run so the figure leaves the frame rather than being chopped by it
+FRAME = {"left": (0.070, 1.45), "right": (0.150, 1.25), "bottom": (0.055, 1.30)}
+FRAME_PAPER = {"left": (0.045, 1.60), "right": (0.095, 1.60), "bottom": (0.050, 1.30)}
 
 
-def cells(src_path, step):
-    im = Image.open(src_path).convert("RGBA")
-    W, H = im.size
-    a = np.array(im).astype(np.float32)
-    alpha = a[:, :, 3] / 255.0
-    L = (0.2126 * a[:, :, 0] + 0.7152 * a[:, :, 1] + 0.0722 * a[:, :, 2]) / 255.0
-    # distance inside the silhouette, for the edge falloff
+def frame_alpha(x, y, W, H):
+    a = 1.0
+    for side, (w, p) in FRAME.items():
+        if side == "left":
+            t = np.clip((w - x / W) / w, 0, 1)
+        elif side == "right":
+            t = np.clip((x / W - (1.0 - w)) / w, 0, 1)
+        else:
+            t = np.clip((y / H - (1.0 - w)) / w, 0, 1)
+        a *= 1.0 - t ** p
+    return float(a)
+
+
+def cells(ink, alpha, step):
     from scipy import ndimage
+    H, W = ink.shape
     dist = ndimage.distance_transform_edt(alpha > 0.1)
     out = []
     for j in range(H // step):
@@ -54,12 +65,11 @@ def cells(src_path, step):
             y0, x0 = j * step, i * step
             al = alpha[y0:y0 + step, x0:x0 + step]
             cov = float(al.mean())
-            if cov < 0.06:
+            if cov < 0.05:
                 continue
-            w = al + 1e-6
-            lum = float((L[y0:y0 + step, x0:x0 + step] * w).sum() / w.sum())
-            out.append((i, j, x0, y0, cov, lum, float(dist[y0:y0 + step, x0:x0 + step].max())))
-    return (W, H), out, alpha
+            v = float(ink[y0:y0 + step, x0:x0 + step].mean())
+            out.append((i, j, x0, y0, cov, v, float(dist[y0:y0 + step, x0:x0 + step].max())))
+    return (W, H), out
 
 
 def jitter(i, j, seed):
@@ -68,83 +78,63 @@ def jitter(i, j, seed):
     return h1, h2
 
 
-def keep_mark(i, j, d, ink, edge_out, power, seed):
-    ramp = max(0.0, min(1.0, (d - EDGE_IN) / (edge_out - EDGE_IN)))
-    h, _ = jitter(i, j, seed)
-    return h <= (ramp ** power) * (0.34 + 0.66 * ink)
-
-
-def draw_field(size, grid, mode, step, seed=0, paper_alpha=None):
+def draw_field(size, grid, mode, step, seed=0, alpha_map=None):
     W, H = size
-    out = Image.new("RGBA", size, (0, 0, 0, 0))
-    d = ImageDraw.Draw(out)
-
-    # the pale state prints the figure as a mass first: the reference's light page is a dark
-    # body with light marks standing on it, not dark marks floating on paper
-    if mode == "paper" and paper_alpha is not None:
-        mass = np.zeros((H, W, 4), np.float32)
-        solid = np.clip((paper_alpha - 0.30) / 0.32, 0, 1)
+    if mode == "paper":
+        solid = np.clip((alpha_map - 0.30) / 0.32, 0, 1)
         yy = np.linspace(0, 1, H)[:, None]
+        xx = np.linspace(0, 1, W)[None, :]
         vfade = np.clip(1.0 - (yy - PAPER_VFADE[0]) / (PAPER_VFADE[1] - PAPER_VFADE[0]), 0, 1)
+        m = np.ones((H, W), np.float32)
+        for side, (w, p) in FRAME_PAPER.items():
+            if side == "left":
+                t = np.clip((w - xx) / w, 0, 1)
+            elif side == "right":
+                t = np.clip((xx - (1.0 - w)) / w, 0, 1)
+            else:
+                t = np.clip((yy - (1.0 - w)) / w, 0, 1)
+            m = m * (1.0 - t ** p)
+        mass = np.zeros((H, W, 4), np.uint8)
         mass[:, :, 0], mass[:, :, 1], mass[:, :, 2] = MASS
-        mass[:, :, 3] = solid * vfade * 255
-        out = Image.fromarray(mass.astype(np.uint8), "RGBA")
-        d = ImageDraw.Draw(out)
-
+        mass[:, :, 3] = (solid * vfade * m * 255).astype(np.uint8)
+        out = Image.fromarray(mass, "RGBA")
+    else:
+        out = Image.new("RGBA", size, (0, 0, 0, 0))
+    d = ImageDraw.Draw(out)
     font = ImageFont.truetype(FONT_PATH, max(7, int(step * 1.34)))
     edge_out = EDGE_OUT if mode == "dark" else PAPER_EDGE_OUT
     power = EDGE_POWER if mode == "dark" else PAPER_EDGE_POWER
-    for i, j, x0, y0, cov, lum, dist in grid:
-        ink = max(0.0, min(1.0, (lum - KNEE) / SPAN)) ** GAMMA
-        if mode == "dark":
-            if not keep_mark(i, j, dist, ink, edge_out, power, seed):
-                continue
-            ch = RAMP[min(len(RAMP) - 1, int(ink * (len(RAMP) - 1) + 0.35))]
-            a = ALPHA_FLOOR + (1 - ALPHA_FLOOR) * ink
-            fill = INK + (int(round(255 * min(1.0, a * cov ** 0.35))),)
-        else:
-            # on paper the mass carries the figure; the type is the light on top of it
-            if ink < 0.10:
-                continue
-            if not keep_mark(i, j, dist, ink, edge_out, power, seed):
-                continue
-            ch = RAMP[min(len(RAMP) - 1, int(ink * (len(RAMP) - 1) + 0.35))]
-            a = 0.20 + 0.80 * ink
-            fill = INK + (int(round(255 * min(1.0, a))),)
+    for i, j, x0, y0, cov, v, dist in grid:
+        ramp = max(0.0, min(1.0, (dist - EDGE_IN) / (edge_out - EDGE_IN))) ** power
+        fa = frame_alpha(x0 + step / 2, y0 + step / 2, W, H)
         h1, h2 = jitter(i, j, seed)
+        # marks thin out to single characters as the figure lets go of the ground
+        if h1 > (ramp * (0.30 + 0.70 * v)) * (0.35 + 0.65 * fa):
+            continue
+        if mode == "paper" and v < 0.24:
+            continue
+        ch = RAMP[min(len(RAMP) - 1, int(v * (len(RAMP) - 1) + 0.35))]
+        base = ALPHA_FLOOR + (1 - ALPHA_FLOOR) * v if mode == "dark" else 0.16 + 0.84 * v ** 1.25
+        a = base * ramp * fa * cov ** 0.35
+        if a < 0.012:
+            continue
         x = x0 + step * (0.02 + 0.06 * h1)
         y = y0 + step * (-0.06 + 0.08 * h2)
-        d.text((x, y), ch, font=font, fill=fill)
+        d.text((x, y), ch, font=font, fill=INK + (int(round(255 * min(1.0, a))),))
     return out
 
 
-def photo_pass(im, src_path, strength):
-    """The reference keeps a photographic face inside the field. The graded source goes under
-    the type, feathered by the lit-plane mask, so the face reads as an image showing between
-    the marks rather than as characters alone."""
-    import os
-    if not os.path.exists("/tmp/glyphmask.npy"):
-        return im
-    m = np.load("/tmp/glyphmask.npy")
-    src = Image.open(src_path).convert("RGBA")
-    if src.size != im.size:
-        src = src.resize(im.size, Image.LANCZOS)
-        m = np.array(Image.fromarray((m * 255).astype(np.uint8)).resize(im.size, Image.LANCZOS)) / 255.0
-    a = np.array(src).astype(np.float32)
-    a[:, :, 3] = a[:, :, 3] * m * strength
-    base = Image.fromarray(a.clip(0, 255).astype(np.uint8), "RGBA")
-    base.alpha_composite(im)
-    return base
-
-
 def main():
-    size, grid_dark, alpha = cells(SRC_DARK, STEP)
-    _, grid_paper, alpha_p = cells(SRC_PAPER, STEP)
-    print("glyph grid", len(grid_dark), "cells across", size[0] // STEP, file=sys.stderr)
+    ink = np.array(Image.open(INK_MAP).convert("L")).astype(np.float32) / 255.0
+    ink_paper = np.array(Image.open(INK_MAP_PAPER).convert("L")).astype(np.float32) / 255.0
+    alpha = np.load(ALPHA_MAP)
+    size, grid = cells(ink, alpha, STEP)
+    _, grid_paper = cells(ink_paper, alpha, STEP)
+    print("glyph grid", len(grid), "cells across", size[0] // STEP, file=sys.stderr)
     outs = {
-        "dark": photo_pass(draw_field(size, grid_dark, "dark", STEP, 0), SRC_DARK, 0.92),
-        "dark-b": photo_pass(draw_field(size, grid_dark, "dark", STEP, 7717), SRC_DARK, 0.92),
-        "paper": draw_field(size, grid_paper, "paper", STEP, 0, paper_alpha=alpha_p),
+        "dark": draw_field(size, grid, "dark", STEP, 0),
+        "dark-b": draw_field(size, grid, "dark", STEP, 7717),
+        "paper": draw_field(size, grid_paper, "paper", STEP, 0, alpha_map=alpha),
     }
     names = {"dark": "dotsb", "dark-b": "dotsb2", "paper": "dotsb-paper"}
     for key, im in outs.items():
@@ -153,6 +143,11 @@ def main():
             r = im if px == 1200 else im.resize((800, int(800 * im.height / im.width)), Image.LANCZOS)
             r.save(f"public/images/portrait-{names[key]}-{px}.webp", "WEBP", quality=90, method=6)
             r.save(f"public/images/portrait-{names[key]}-{px}.png", "PNG", optimize=True)
+    photo = Image.open(PHOTO).convert("RGBA")
+    for px in (1200, 800):
+        r = photo if px == 1200 else photo.resize((800, int(800 * photo.height / photo.width)), Image.LANCZOS)
+        r.save(f"public/images/portrait-photo-{px}.webp", "WEBP", quality=92, method=6)
+        r.save(f"public/images/portrait-photo-{px}.png", "PNG", optimize=True)
     for key, ground, name in (("dark", (10, 10, 11), "glyph-dark"), ("paper", (233, 235, 228), "glyph-paper")):
         plate = outs[key].resize((422, 528), Image.LANCZOS)
         bg = Image.new("RGBA", plate.size, ground + (255,))

@@ -35,25 +35,30 @@ if (img && source) {
     attributeFilter: ["data-theme"],
   });
 
-  /* Every build clears to the plain cutout, except the ink plate, which keeps its own. */
-  if (warm) warm.src = `/images/portrait-${build === "ink" ? "ink" : "clean"}-1200.png`;
+  /* The reveal is the photograph from the same source and the same matte as the field, so
+     the plate trades one picture of him for another rather than for an older cutout. */
+  if (warm) warm.src = `/images/portrait-${build === "ink" ? "ink" : "photo"}-1200.png`;
   if (build === "ink") document.documentElement.dataset.portraitInk = "";
 }
 
-/* Where there is no pointer, a tap on the plate trades the dots for the photograph and a
-   tap anywhere else trades them back: the same reveal and the same trade back, by touch. */
-if (figure) {
+/* The pointer never opens it. A click does, and the plate closes again the moment the
+   pointer leaves it, which is what a tap does on a phone when you tap somewhere else. */
+if (figure && plate) {
   const coarse = window.matchMedia("(hover: none)");
   const set = (on: boolean) => {
     figure.classList.toggle("is-revealed", on);
-    plate?.setAttribute("aria-pressed", String(on));
+    plate.setAttribute("aria-pressed", String(on));
   };
   const revealed = () => figure.classList.contains("is-revealed");
 
+  plate.addEventListener("click", () => set(!revealed()));
+  figure.addEventListener("pointerleave", () => {
+    if (!coarse.matches) set(false);
+  });
+
   document.addEventListener("click", (event) => {
     if (!coarse.matches) return;
-    if (plate?.contains(event.target as Node)) set(!revealed());
-    else set(false);
+    if (!figure.contains(event.target as Node)) set(false);
   });
   document.addEventListener("keydown", (event) => {
     if (event.key !== "Enter" && event.key !== " ") return;
