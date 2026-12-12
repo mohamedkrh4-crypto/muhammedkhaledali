@@ -4,10 +4,9 @@ const browser = await chromium.launch();
 const log = [];
 const theme = async (page, want) => {
   for (let i = 0; i < 3; i++) {
-    const t = await page.evaluate(() => document.documentElement.dataset.theme);
+    const t = await page.evaluate((w) => { document.documentElement.dataset.theme = w; return document.documentElement.dataset.theme; }, want);
+    await page.waitForTimeout(800);
     if (t === want) break;
-    await page.click("#theme-toggle");
-    await page.waitForTimeout(600);
   }
   return page.evaluate(() => ({
     theme: document.documentElement.dataset.theme,
