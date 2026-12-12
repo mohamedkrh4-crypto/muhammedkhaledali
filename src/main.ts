@@ -8,6 +8,17 @@ import { initCursor, stopCursor } from "./cursor";
 const root = document.documentElement;
 const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
 
+const proof = document.querySelector<HTMLElement>(".hero__portrait picture");
+if (proof && !reducedMotion.matches && "IntersectionObserver" in window) {
+  const view = new IntersectionObserver(([entry]) => {
+    if (!entry?.isIntersecting || entry.intersectionRatio < 0.25) return;
+    view.disconnect();
+    if (!reducedMotion.matches) proof.closest("figure")?.setAttribute("data-proof-landed", "");
+  }, { threshold: 0.25 });
+  view.observe(proof);
+}
+
+
 /* ---------- theme ---------- */
 
 const themeButton = document.getElementById("theme-toggle");

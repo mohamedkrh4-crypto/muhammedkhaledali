@@ -909,7 +909,17 @@
     align-self: start;
   }
 
+  .press-proof-defs { position: absolute; }
+
+  .hero__portrait picture {
+    display: block;
+    overflow: clip;
+    border-radius: var(--radius);
+  }
+
   .hero__portrait img {
+    display: block;
+    filter: url(#press-proof);
     width: 100%;
     height: auto;
     border-radius: var(--radius);
@@ -1287,6 +1297,18 @@
   @media (max-width: 899px) {
     .study {
       width: min(78vw, 22rem);
+    }
+  }
+}
+
+@layer motion {
+  @media (prefers-reduced-motion: no-preference) {
+    .hero__portrait[data-proof-landed] img {
+      animation: proof-land 600ms var(--ease-expo) both;
+    }
+    @keyframes proof-land {
+      from { transform: scale(1.035) translateY(1%); }
+      to { transform: none; }
     }
   }
 }
