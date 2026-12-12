@@ -1,0 +1,12 @@
+import {chromium} from 'playwright';
+const b=await chromium.launch();
+const p=await b.newPage({viewport:{width:1440,height:900},colorScheme:'dark',deviceScaleFactor:3});
+await p.goto('http://localhost:4206/',{waitUntil:'networkidle'});
+await p.waitForTimeout(1500);
+const plate=p.locator('.hero__portrait-plate');
+await plate.screenshot({path:'/downloads/compare-rest.png'});
+await plate.hover();
+await p.waitForTimeout(1000);
+await plate.screenshot({path:'/downloads/compare-hover.png'});
+console.log('captured');
+await b.close();

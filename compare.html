@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8" />
+<style>
+  @font-face { font-family: "Fraunces"; src: url("node_modules/@fontsource-variable/fraunces/files/fraunces-latin-ext-full-normal.woff2") format("woff2"); font-weight: 100 900; font-display: block; }
+  @font-face { font-family: "Plex Mono"; src: url("node_modules/@fontsource/ibm-plex-mono/files/ibm-plex-mono-latin-400-normal.woff2") format("woff2"); font-weight: 400; font-display: block; }
+  @font-face { font-family: "Plex Mono"; src: url("node_modules/@fontsource/ibm-plex-mono/files/ibm-plex-mono-latin-500-normal.woff2") format("woff2"); font-weight: 500; font-display: block; }
+  :root { --ink: #17181a; --paper: #e9ebe4; --soft: #a8a294; --rule: #2f3033; }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--ink); color: var(--paper); font-family: "Plex Mono", monospace; }
+  .sheet { width: 1120px; padding: 44px 48px 40px; display: grid; gap: 30px; }
+  .head { display: flex; justify-content: space-between; align-items: baseline; border-bottom: 1px solid var(--rule); padding-bottom: 16px; }
+  .title { font-family: "Fraunces", serif; font-size: 34px; font-weight: 500; letter-spacing: -0.01em; margin: 0; }
+  .note { font-size: 12px; letter-spacing: 0.12em; text-transform: uppercase; color: var(--soft); margin: 0; }
+  .pair { display: grid; grid-template-columns: 1fr 1fr; gap: 40px; }
+  .panel { display: grid; gap: 14px; }
+  .label { display: flex; align-items: center; gap: 10px; font-size: 12px; letter-spacing: 0.14em; text-transform: uppercase; color: var(--paper); margin: 0; }
+  .label .n { color: var(--soft); }
+  .frame { border: 1px solid var(--rule); background: #17181a; }
+  .frame img { display: block; width: 100%; height: auto; }
+  .sub { font-size: 12.5px; line-height: 1.5; color: var(--soft); margin: 0; }
+  .foot { border-top: 1px solid var(--rule); padding-top: 16px; font-size: 12px; letter-spacing: 0.06em; color: var(--soft); display: flex; justify-content: space-between; gap: 24px; }
+  .dot { width: 7px; height: 7px; border-radius: 50%; background: #e58a93; display: inline-block; }
+</style>
+</head>
+<body>
+  <section class="sheet" id="sheet">
+    <header class="head">
+      <h1 class="title">The portrait, both states</h1>
+      <p class="note">Same placement, same size, same light</p>
+    </header>
+    <div class="pair">
+      <div class="panel">
+        <p class="label"><span class="n">1</span> At rest</p>
+        <div class="frame"><img src="file:///downloads/compare-rest.png" alt="The portrait at rest: a field of dots." /></div>
+        <p class="sub">What the page shows by default: the photograph drawn as a field of dots, one ink colour, the dot carrying the tone.</p>
+      </div>
+      <div class="panel">
+        <p class="label"><span class="n">2</span> On hover, or on a tap <span class="dot"></span></p>
+        <div class="frame"><img src="file:///downloads/compare-hover.png" alt="The same portrait with the photograph showing." /></div>
+        <p class="sub">The same frame, the same crop: the photograph comes through. It goes back to dots when the pointer leaves, or on the next tap.</p>
+      </div>
+    </div>
+    <footer class="foot">
+      <span>muhammed khaled ali, Dakahlia</span>
+      <span>Desktop: hover. Phone: tap.</span>
+    </footer>
+  </section>
+</body>
+</html>

@@ -8,6 +8,7 @@ import "./menu";
 import "./stroke";
 import "./portrait";
 import { initCursor, stopCursor } from "./cursor";
+import { initStrip } from "./strip";
 
 const root = document.documentElement;
 const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
@@ -283,3 +284,6 @@ topLink?.addEventListener("click", (event) => {
   const hero = document.querySelector<HTMLElement>(".hero");
   if (hero) void jumpTo(hero, true);
 });
+
+/* The work row runs on its own, so it is started once the page is parsed. */
+initStrip();

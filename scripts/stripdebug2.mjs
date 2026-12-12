@@ -1,0 +1,15 @@
+import {chromium} from 'playwright';
+const b=await chromium.launch();
+const p=await b.newPage({viewport:{width:1440,height:720},colorScheme:'dark'});
+await p.goto('http://localhost:4206/',{waitUntil:'networkidle'});
+await p.locator('#work').scrollIntoViewIfNeeded();
+await p.mouse.move(5,5);
+await p.waitForTimeout(1200);
+const a=await p.evaluate(()=>window.__strip?.());
+await p.waitForTimeout(1200);
+const c=await p.evaluate(()=>window.__strip?.());
+console.log('t1',JSON.stringify(a));
+console.log('t2',JSON.stringify(c));
+const raf=await p.evaluate(async()=>{let n=0;const t=()=>{n++;requestAnimationFrame(t)};requestAnimationFrame(t);await new Promise(r=>setTimeout(r,500));return n;});
+console.log('raf frames in 500ms',raf);
+await b.close();

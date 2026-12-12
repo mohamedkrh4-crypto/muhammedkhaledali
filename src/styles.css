@@ -1341,72 +1341,79 @@ html.is-menu-open body { overflow: hidden; }
 }
 
 @layer components {
-  /* Studies: one row of pictures you travel along. The scroll does the travelling,
-     the centre picture carries the weight, and the row stays a row at every width. */
-  .studies {
+  /* Work: one row of pictures that moves on its own. It is a real horizontal scroller, so
+     a phone swipes it, a keyboard arrows it and a mouse can drag it; the script only
+     advances the scroll, which is why nothing fights the gesture someone actually uses. */
+  .strip {
     border-top: 1px solid var(--rule);
-    padding-block: clamp(3rem, 8vh, 6rem) 0;
+    padding-block: clamp(3rem, 8vh, 6rem);
   }
 
-  .studies__head {
-    display: grid;
-    gap: 0.75rem;
-    padding-inline: var(--gutter);
-    margin-block-end: clamp(1.5rem, 4vh, 3rem);
+  .strip__viewport {
+    overflow-x: auto;
+    overflow-y: hidden;
+    scrollbar-width: none;
+    cursor: grab;
+    overscroll-behavior-x: contain;
+    /* The row runs to both edges and fades out rather than stopping at a hard cut. */
+    mask-image: linear-gradient(to right, transparent, #000 3.5rem, #000 calc(100% - 3.5rem), transparent);
   }
 
-  .studies__title {
-    font-size: var(--step-2);
-    letter-spacing: -0.01em;
+  .strip__viewport::-webkit-scrollbar {
+    display: none;
   }
 
-  .studies__line {
-    max-width: 46ch;
-    color: var(--ink-soft);
-    text-wrap: pretty;
+  .strip__viewport:focus-visible {
+    outline: 2px solid var(--ink);
+    outline-offset: 4px;
   }
 
-  .studies__viewport {
-    overflow: hidden;
-    padding-block-end: clamp(2.5rem, 6vh, 5rem);
+  .strip__viewport.is-dragging {
+    cursor: grabbing;
   }
 
-  .studies__track {
+  .strip__track {
     display: flex;
-    gap: clamp(1rem, 2.5vw, 3rem);
+    gap: clamp(1rem, 2.2vw, 2rem);
+    margin: 0;
     padding-inline: var(--gutter);
-    margin: 0;
     list-style: none;
-    will-change: transform;
+    width: max-content;
   }
 
-  .study {
+  .strip__card {
     flex: 0 0 auto;
-    width: clamp(16rem, 30vw, 27rem);
-    scroll-snap-align: center;
+    width: clamp(16rem, 34vw, 30rem);
   }
 
-  .study__figure {
+  /* Each piece sits on a raised mount, because three of the four captures are drawn on the
+     page's own paper: without a bezel the picture has no edge on the paper theme. */
+  .strip__figure {
     margin: 0;
-  }
-
-  .study__image {
-    display: block;
-    width: 100%;
-    height: auto;
-    aspect-ratio: var(--study-aspect, 4 / 5);
-    object-fit: cover;
+    padding: 0.55rem;
     background: var(--paper-raised);
     border: 1px solid var(--rule);
   }
 
-  .study__caption {
-    display: grid;
-    gap: 0.35rem;
-    margin-block-start: 0.85rem;
+  .strip__image {
+    display: block;
+    /* The row is dragged, so a picture must not start the browser's own image drag. */
+    -webkit-user-drag: none;
+    user-select: none;
+    width: 100%;
+    height: auto;
+    aspect-ratio: 1350 / 844;
+    object-fit: cover;
+    border: 1px solid var(--rule-strong);
   }
 
-  .study__label {
+  .strip__caption {
+    display: grid;
+    gap: 0.4rem;
+    margin-block-start: 0.9rem;
+  }
+
+  .strip__label {
     font-family: var(--font-mono);
     font-size: var(--step--1);
     text-transform: uppercase;
@@ -1414,59 +1421,15 @@ html.is-menu-open body { overflow: hidden; }
     color: var(--ink-faint);
   }
 
-  .study__sentence {
+  .strip__line {
     color: var(--ink-soft);
     text-wrap: pretty;
+    max-width: 42ch;
   }
 
-  /* Before the motion module takes over, and on a phone, the row is a swipe with
-     snap points rather than a pinned travel. */
-  .studies:not(.is-live) .studies__track {
-    overflow-x: auto;
-    scroll-snap-type: x mandatory;
-    -webkit-overflow-scrolling: touch;
-    scrollbar-width: thin;
-    padding-block-end: 0.75rem;
-  }
-
-  .studies:not(.is-live) .studies__viewport {
-    overflow: visible;
-  }
-
-  /* Live: the head stays on screen with the pictures, so the sentence that says what
-     these are never leaves while a visitor is looking at one. */
-  .is-live .studies {
-    padding-block-end: 0;
-  }
-
-  .is-live .studies__inner {
-    height: 100vh;
-    display: flex;
-    flex-direction: column;
-    justify-content: center;
-    gap: clamp(1rem, 3vh, 2rem);
-    padding-block: clamp(1.25rem, 4vh, 2.5rem);
-  }
-
-  .is-live .studies__head {
-    margin-block-end: 0;
-  }
-
-  .is-live .studies__viewport {
-    flex: 1 1 auto;
-    display: flex;
-    align-items: center;
-    overflow: hidden;
-    padding-block-end: 0;
-  }
-
-  .is-live .study {
-    width: clamp(15rem, 26vw, 23rem);
-  }
-
-  @media (max-width: 899px) {
-    .study {
-      width: min(78vw, 22rem);
+  @media (max-width: 40rem) {
+    .strip__card {
+      width: min(82vw, 22rem);
     }
   }
 }
