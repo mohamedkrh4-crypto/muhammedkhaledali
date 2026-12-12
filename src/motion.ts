@@ -151,8 +151,15 @@ function setupScrollDeck(cards: HTMLElement[]) {
     gsap.from(card, {
       xPercent: fromLeft ? -8 : 8,
       rotate: fromLeft ? -1.1 : 1.1,
-      autoAlpha: 0,
       duration: 0.6,
+      ease: "power2.out",
+      scrollTrigger: { trigger: card, start: "top 92%", once: true },
+    });
+    // The surface stays opaque; only what is written on it climbs in.
+    gsap.from(card.querySelectorAll(".card__main, .card__facts"), {
+      opacity: 0,
+      duration: 0.5,
+      stagger: 0.08,
       ease: "power2.out",
       scrollTrigger: { trigger: card, start: "top 92%", once: true },
     });
@@ -224,10 +231,15 @@ function setupPinnedCraft(cards: HTMLElement[]) {
        sentence. So the travel is short enough to keep the first words on screen at every
        point (about a tenth of the viewport) and the card climbs out of the ground over
        the first third of it, which reads as arriving rather than as parked. */
-    gsap.set(card, { xPercent: fromLeft ? -14 : 14, rotate: fromLeft ? -1.2 : 1.2, opacity: 0 });
+    /* The slab never goes transparent: a card at partial opacity is a window onto the card
+       behind it, and two sets of words in one square inch is a fault. The surface arrives
+       whole and the writing climbs in on top of it. */
+    const written = card.querySelectorAll<HTMLElement>(".card__main, .card__facts");
+    gsap.set(card, { xPercent: fromLeft ? -14 : 14, rotate: fromLeft ? -1.2 : 1.2 });
+    gsap.set(written, { opacity: 0 });
 
     at = flip(at) + AIR;
-    timeline.to(card, { opacity: 1, duration: 0.33 }, at);
+    timeline.to(written, { opacity: 1, duration: 0.33 }, at);
     timeline.to(card, { xPercent: 0, rotate: 0, duration: 1 }, at);
     // the card underneath settles back a touch, so the deck reads as stacked
     timeline.to(cards[i], { scale: 0.965, y: -10, duration: 1 }, at);

@@ -186,6 +186,10 @@ document.querySelectorAll<HTMLAnchorElement>('.masthead__nav a[href^="#"]').forE
     const target = document.querySelector<HTMLElement>(a.getAttribute("href") ?? "");
     if (!target) return;
     event.preventDefault();
+    // The link would otherwise hold focus for the length of the sheet and draw its ring
+    // over the transition. Focus lands on the section heading instead, which is where a
+    // keyboard user wants it once the page has moved.
+    a.blur();
     jumpTo(target, false);
   });
 });
