@@ -101,6 +101,15 @@
   html {
     -webkit-text-size-adjust: 100%;
     scrollbar-gutter: stable;
+    scrollbar-color: transparent transparent;
+  }
+
+  /* Keep native scrolling and the reserved width; suppress only the visible bar. */
+  html::-webkit-scrollbar-track,
+  html::-webkit-scrollbar-thumb,
+  html::-webkit-scrollbar-corner {
+    background: transparent;
+    border-color: transparent;
   }
 
   html.lenis,
