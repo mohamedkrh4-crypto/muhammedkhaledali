@@ -28,8 +28,8 @@ import cv2
 from PIL import Image, ImageDraw, ImageFont
 from scipy import ndimage
 
-FIELD_SRC = "/tmp/field-src.png"     # from /downloads/portrait-field-1200-ab6291a3.png
-REVEAL_SRC = "/tmp/reveal-src.png"   # from /downloads/reveal_a-7e083d2e.png
+FIELD_SRC = "/tmp/field2.png"        # from /downloads/n_field-6aeb5cc0.png, 1200x1600
+REVEAL_SRC = "/tmp/reveal2.png"      # from /downloads/n_reveal-241e8eee.png, same crop
 
 STEP = 8                      # 150 marks across a 1200px plate
 RAMP = ".,:;ilrtfxnzuoeamwBRMW@"
@@ -44,10 +44,12 @@ EDGE_POWER = 1.05
 PAPER_EDGE_OUT = 40.0
 PAPER_EDGE_POWER = 1.15
 PAPER_VFADE = (0.62, 0.98)
-# the source frame cuts both arms at the sides and the sweater at the bottom; those edges
-# dissolve over a run so the figure leaves the frame rather than being chopped by it
-FRAME = {"left": (0.070, 1.45), "right": (0.150, 1.25), "bottom": (0.055, 1.30)}
-FRAME_PAPER = {"left": (0.045, 1.60), "right": (0.095, 1.60), "bottom": (0.050, 1.30)}
+# The cut is tight to him: the sweater runs to the left, right and bottom edge of the
+# canvas, so the plate crops him there. Both layers leave through the same short run, so
+# the photograph is never cut off square by the plate while the glyphs dissolve. Kept
+# short, because the sweater's bottom is meant to stay whole.
+FRAME = {"left": (0.045, 1.45), "right": (0.060, 1.30), "bottom": (0.030, 1.30)}
+FRAME_PAPER = {"left": (0.040, 1.50), "right": (0.050, 1.40), "bottom": (0.028, 1.30)}
 
 
 def frame_alpha(x, y, W, H):
@@ -61,6 +63,22 @@ def frame_alpha(x, y, W, H):
             t = np.clip((y / H - (1.0 - w)) / w, 0, 1)
         a *= 1.0 - t ** p
     return float(a)
+
+
+def frame_mask(W, H, spec):
+    """The same frame run as a mask, so the photograph can leave with the glyphs."""
+    yy = np.linspace(0, 1, H)[:, None]
+    xx = np.linspace(0, 1, W)[None, :]
+    m = np.ones((H, W), np.float32)
+    for side, (w, p) in spec.items():
+        if side == "left":
+            t = np.clip((w - xx) / w, 0, 1)
+        elif side == "right":
+            t = np.clip((xx - (1.0 - w)) / w, 0, 1)
+        else:
+            t = np.clip((yy - (1.0 - w)) / w, 0, 1)
+        m = m * (1.0 - t ** p)
+    return m
 
 
 def cells(ink, alpha, step):
@@ -212,12 +230,16 @@ def main():
             r = im if px == 1200 else im.resize((800, int(800 * im.height / im.width)), Image.LANCZOS)
             r.save(f"public/images/portrait-{names[key]}-{px}.webp", "WEBP", quality=90, method=6)
             r.save(f"public/images/portrait-{names[key]}-{px}.png", "PNG", optimize=True)
+    # the photograph leaves the plate through the same run the glyphs do
+    ra = np.asarray(reveal, np.float32)
+    ra[..., 3] = ra[..., 3] * frame_mask(reveal.width, reveal.height, FRAME)
+    reveal = Image.fromarray(np.clip(ra, 0, 255).astype(np.uint8), "RGBA")
     for px in (1200, 800):
         r = reveal if px == 1200 else reveal.resize((800, int(800 * reveal.height / reveal.width)), Image.LANCZOS)
         r.save(f"public/images/portrait-photo-{px}.webp", "WEBP", quality=92, method=6)
         r.save(f"public/images/portrait-photo-{px}.png", "PNG", optimize=True)
     for key, ground, name in (("dark", (10, 10, 11), "glyph-dark"), ("paper", (233, 235, 228), "glyph-paper")):
-        plate = outs[key].resize((422, 528), Image.LANCZOS)
+        plate = outs[key].resize((422, 563), Image.LANCZOS)
         bg = Image.new("RGBA", plate.size, ground + (255,))
         bg.alpha_composite(plate)
         bg.convert("RGB").save(f"/downloads/{name}-422.png")
@@ -226,7 +248,7 @@ def main():
         bg = Image.new("RGBA", outs[key].size, ground + (255,))
         bg.alpha_composite(outs[key])
         bg.alpha_composite(reveal)
-        bg.convert("RGB").resize((422, 528), Image.LANCZOS).save(f"/downloads/{name}-422.png")
+        bg.convert("RGB").resize((422, 563), Image.LANCZOS).save(f"/downloads/{name}-422.png")
     print("written", file=sys.stderr)
 
 
