@@ -1503,6 +1503,10 @@ html.is-menu-open body { overflow: hidden; }
     filter: url(#portrait-red);
   }
 
+  /* The single-ink dot field keeps its ink honest on both grounds: the paper asset is
+     the same field drawn as ink coverage, swapped in when the theme turns, so no filter
+     stands between the photograph and what the plate shows. */
+
   @media (hover: hover) and (pointer: fine) {
     /* The two states trade places rather than stack: the pixelated plate goes out as the
        clean one comes in, so the mosaic's blockier silhouette never shows round the
