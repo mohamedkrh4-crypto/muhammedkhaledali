@@ -1587,7 +1587,8 @@ html.is-menu-open body { overflow: hidden; }
   /* The avatar is the same plain cutout the page uses everywhere, cropped square to the
      circle: no proof, no duotone, no accent ring. */
   .call-dial img, .call-intro img { width: 66px; height: 66px; border-radius: 50%; border: 1px solid var(--rule); object-fit: cover; object-position: center 40%; filter: none; background: var(--paper); }
-  .call-badge { position: absolute; inset: auto -0.18rem -0.18rem auto; border-radius: 100%; padding: 0.14rem 0.3rem; background: var(--accent); color: var(--accent-contrast); }
+  /* The badge sits at the lower corner, beside him rather than over his face. */
+  .call-badge { position: absolute; inset: auto -0.34rem -0.12rem auto; border-radius: 100%; padding: 0.1rem 0.24rem; font-size: 0.72em; background: var(--accent); color: var(--accent-contrast); }
   .call-dialog { position: fixed; inset: 0; margin: auto; width: min(560px, calc(100% - 2rem)); height: fit-content; max-height: calc(100% - 2rem); overflow: visible; padding: 32px 36px 30px; background: linear-gradient(165deg, #18181c, #0c0c0f); color: #f7f5f0; border: 1px solid rgb(247 245 240 / 0.14); border-radius: 26px; box-shadow: 0 32px 90px rgb(0 0 0 / 0.78); }
   .call-dialog::backdrop { background: rgb(6 6 8 / 0.72); backdrop-filter: blur(12px); }
   .call-close { position: absolute; top: 10px; right: 12px; }
