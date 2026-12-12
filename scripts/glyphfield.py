@@ -28,8 +28,8 @@ import cv2
 from PIL import Image, ImageDraw, ImageFont
 from scipy import ndimage
 
-FIELD_SRC = "/tmp/field2.png"        # from /downloads/n_field-6aeb5cc0.png, 1200x1600
-REVEAL_SRC = "/tmp/reveal2.png"      # from /downloads/n_reveal-241e8eee.png, same crop
+FIELD_SRC = "/tmp/field3.png"        # from /downloads/n_field-25929d65.png, 1200x1600
+REVEAL_SRC = "/tmp/reveal3.png"      # from /downloads/n_reveal-0a5c8f95.png, same crop
 
 STEP = 8                      # 150 marks across a 1200px plate
 RAMP = ".,:;ilrtfxnzuoeamwBRMW@"
@@ -216,12 +216,19 @@ def main():
     ink, ink_paper, alpha, _ = tone_maps(field)
     report(field, reveal, ink)
     size, grid = cells(ink, alpha, STEP)
-    _, grid_paper = cells(ink_paper, alpha, STEP)
+    # The cut has a real gap between the forearm and the sleeve. On the dark page it stays
+    # open, so the black shows through it and the elbow reads. The pale page prints the
+    # figure as a dark mass on cream, and an open gap there is a bright triangle punched
+    # through the print, so the mass closes over it and the glyph texture carries on.
+    alpha_paper = np.maximum(alpha, ndimage.binary_fill_holes(alpha > 0.5).astype(np.float32))
+    gap = alpha_paper > alpha + 0.02
+    ink_paper = np.where(gap, ndimage.gaussian_filter(ink_paper, 16), ink_paper)
+    _, grid_paper = cells(ink_paper, alpha_paper, STEP)
     print("glyph grid", len(grid), "cells across", size[0] // STEP, file=sys.stderr)
     outs = {
         "dark": draw_field(size, grid, "dark", STEP, 0),
         "dark-b": draw_field(size, grid, "dark", STEP, 7717),
-        "paper": draw_field(size, grid_paper, "paper", STEP, 0, alpha_map=alpha),
+        "paper": draw_field(size, grid_paper, "paper", STEP, 0, alpha_map=alpha_paper),
     }
     names = {"dark": "dotsb", "dark-b": "dotsb2", "paper": "dotsb-paper"}
     for key, im in outs.items():
