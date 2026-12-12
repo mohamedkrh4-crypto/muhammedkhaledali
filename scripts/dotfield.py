@@ -1,75 +1,110 @@
 from PIL import Image, ImageDraw
 import math, sys
+import numpy as np
+import cv2
 
-SRC = '/tmp/portrait-clean-alpha.png'
+# Two sources: the low-key grade the dark ground is printed from, and a milder grade for
+# paper, where a crushed source would print as one solid black shape.
+SRC_DARK = sys.argv[1] if len(sys.argv) > 1 else '/tmp/portrait-clean-alpha.png'
+SRC_PAPER = sys.argv[2] if len(sys.argv) > 2 else SRC_DARK
+
 STEP = 10        # the dark ground's grid: 120 dots across the plate
 STEP_PAPER = 12  # paper prints coarser: 100 across, so the marks stay big enough to
                  # carry his face at phone width, where the 10px grid thinned out
-RADIUS = 0.72
 COVER_FLOOR = 0.12
-LUM_FLOOR = 0.10   # where the darkest dot sits
-LUM_KNEE = 0.38    # only shadows are lifted; mid and high tones are left alone
-CHROMA_KEEP = 1/3
-PAPER_GAMMA = 0.85  # ink coverage is pushed up through the mid-tones; the lit face stays
-                    # sparse and the hair stays short of solid, so texture survives
+INK_KNEE = 0.03     # the field is light, not a photograph: only lit planes print
+INK_SPAN = 0.50
+INK_GAMMA = 0.70
+INK_GAIN = 1.15
+RADIUS_MAX = 0.50   # dot size against the cell, so neighbours keep a black gap
+RADIUS_INK = 0.30   # how much a lit dot grows over a dim one
+PAPER_GAMMA = 0.80
+PAPER_DENSITY = 0.30
 
-def sample(step=STEP):
-    src = Image.open(SRC).convert('RGBA')
+# The silhouette does not end in a line. Inside this band the field breaks up: dots thin
+# out and drop, so the sweater's cuff and the hair scatter into the ground the way the
+# reference portrait does, instead of stopping at a matte edge.
+EDGE_IN = 1.0
+EDGE_OUT = 18.0
+EDGE_OUT_PAPER = 20.0
+EDGE_POWER = 0.90
+
+def distance_inside(path):
+    """How far each pixel sits inside the silhouette, in pixels."""
+    a = np.array(Image.open(path).convert('RGBA'))[:, :, 3]
+    return cv2.distanceTransform((a > 24).astype(np.uint8), cv2.DIST_L2, 5)
+
+def sample(path, step):
+    src = Image.open(path).convert('RGBA')
     W, H = src.size
     px = src.load()
+    dist = distance_inside(path)
     cells = []
     for j in range(H // step):
         for i in range(W // step):
             x0, y0 = i * step, j * step
-            ar = ag = ab = aa = 0
+            ar = ag = ab = aa = ad = 0
+            n = 0
             for y in range(y0, y0 + step):
                 for x in range(x0, x0 + step):
                     r, g, b, a = px[x, y]
                     ar += r * a; ag += g * a; ab += b * a; aa += a
+                    if a:
+                        ad += dist[y, x]; n += 1
             if aa == 0:
                 continue
             cov = aa / (255 * step * step)
             if cov < COVER_FLOOR:
                 continue
-            cells.append((x0, y0, cov, ar / aa, ag / aa, ab / aa))
+            cells.append((x0, y0, i, j, cov, ar / aa, ag / aa, ab / aa, ad / max(n, 1)))
     return src.size, cells
 
-def lift(r, g, b):
-    """A knee, not a global lift: below the knee the shadow is remapped into
-    [floor, knee] so the shape survives, above it the photograph is untouched, so
-    contrast in the face and the sweater is not flattened."""
-    L = (0.2126 * r + 0.7152 * g + 0.0722 * b) / 255
-    if L >= LUM_KNEE:
-        return L, L
-    return L, LUM_FLOOR + (LUM_KNEE - LUM_FLOOR) * (L / LUM_KNEE)
+def scatter(i, j, d, ink, edge_out):
+    """Whether a dot survives here: the field thins toward the silhouette's edge, and
+    thinner still where the photograph is dark, so the figure arrives in specks rather
+    than in a wall of dots. The per-cell random is fixed, so the field is stable."""
+    ramp = max(0.0, min(1.0, (d - EDGE_IN) / (edge_out - EDGE_IN)))
+    keep = (ramp ** EDGE_POWER) * (0.22 + 0.78 * ink)
+    rnd = ((i * 73856093) ^ (j * 19349663)) % 1000 / 1000.0
+    return rnd <= keep
 
 def render(size, cells, mode, step=STEP):
     """mode 'a'  colour kept, chroma pulled to a third
-       mode 'b'  one ink, white dots whose alpha carries the photograph, for the dark ground
+       mode 'b'  one ink, cream dots whose alpha carries the photograph, for the dark ground
        mode 'bp' the same field as ink coverage for paper: black dots, alpha is 1 - luminance,
-                 so his dark hair prints dense and his lit face prints sparse"""
+                 so his dark hair prints dense and his lit face sparse"""
     out = Image.new('RGBA', size, (0, 0, 0, 0))
     d = ImageDraw.Draw(out)
-    for x0, y0, cov, r, g, b in cells:
-        rad = step * 0.5 * RADIUS * math.sqrt(cov)
-        if rad < 0.8:
-            continue
-        L, L2 = lift(r, g, b)
-        if mode == 'a':
-            c = [max(0, min(255, int(round((L2 + (v / 255 - L) * CHROMA_KEEP) * 255)))) for v in (r, g, b)]
-            fill = (c[0], c[1], c[2], 255)
-        elif mode == 'b':
-            fill = (255, 255, 255, max(0, min(255, int(round(L2 * 255)))))
+    edge_out = EDGE_OUT if mode != 'bp' else EDGE_OUT_PAPER
+    for x0, y0, i, j, cov, r, g, b, di in cells:
+        L = (0.2126 * r + 0.7152 * g + 0.0722 * b) / 255
+        if mode == 'bp':
+            ink = (1.0 - L) ** PAPER_GAMMA
+            keep = scatter(i, j, di, ink, edge_out)
+            if not keep:
+                continue
+            alpha = int(round(255 * min(1.0, ink * 1.1)))
+            fill = (0, 0, 0, alpha) if alpha >= 10 else None
         else:
-            ink = (1 - L2) ** PAPER_GAMMA
-            fill = (0, 0, 0, max(0, min(255, int(round(ink * 255)))))
+            ink = max(0.0, min(1.0, (L - INK_KNEE) / INK_SPAN)) ** INK_GAMMA
+            if not scatter(i, j, di, ink, edge_out):
+                continue
+            alpha = int(round(255 * min(1.0, ink * INK_GAIN)))
+            fill = (255, 248, 238, alpha) if alpha >= 10 else None
+            if mode == 'a':
+                fill = (int(r), int(g), int(b), alpha) if alpha >= 10 else None
+        if fill is None:
+            continue
+        rad = step * 0.5 * RADIUS_MAX * math.sqrt(cov) * (1 - RADIUS_INK + RADIUS_INK * ink)
+        if rad < 0.6:
+            continue
         cx, cy = x0 + step / 2, y0 + step / 2
         d.ellipse((cx - rad, cy - rad, cx + rad, cy + rad), fill=fill)
     return out
 
 if __name__ == '__main__':
-    size, cells = sample(STEP)
-    _, cells_paper = sample(STEP_PAPER)
+    size, cells = sample(SRC_DARK, STEP)
+    _, cells_paper = sample(SRC_PAPER, STEP_PAPER)
     print('dark grid', len(cells), 'cells across', size[0] // STEP,
           '| paper grid', len(cells_paper), 'across', size[0] // STEP_PAPER, file=sys.stderr)
     for mode, name, grid, step in (('a', 'a', cells, STEP), ('b', 'b', cells, STEP),
