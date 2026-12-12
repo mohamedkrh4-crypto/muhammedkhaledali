@@ -1,0 +1,304 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Mohammed Khaled — front-end developer, Cairo</title>
+    <meta
+      name="description"
+      content="Mohammed Khaled builds websites end to end: markup, styling, motion and deploy. This page is the sample, and every decision on it is written down."
+    />
+    <meta name="color-scheme" content="light dark" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content="Mohammed Khaled — front-end developer, Cairo" />
+    <meta
+      property="og:description"
+      content="A page built end to end by hand: no framework, a 12-column grid, and the type and colour decisions written out in the open."
+    />
+    <script type="module" src="/src/main.ts"></script>
+  </head>
+  <body>
+    <a class="skip" href="#craft">Skip to content</a>
+
+    <div class="progress" aria-hidden="true"><span class="progress__bar" id="progress-bar"></span></div>
+
+    <div class="grid-overlay" id="grid-overlay" aria-hidden="true">
+      <div class="grid-overlay__inner">
+        <span></span><span></span><span></span><span></span><span></span><span></span>
+        <span></span><span></span><span></span><span></span><span></span><span></span>
+      </div>
+    </div>
+
+    <header class="masthead">
+      <a class="masthead__mark" href="#top" aria-label="Mohammed Khaled, top of page">
+        <svg viewBox="0 0 28 28" width="28" height="28" aria-hidden="true" focusable="false">
+          <path
+            d="M3 24V5l8 10 8-10v19"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2.4"
+            stroke-linejoin="round"
+            stroke-linecap="round"
+          />
+          <circle cx="24" cy="6" r="2.6" fill="var(--accent)" />
+        </svg>
+      </a>
+      <nav class="masthead__nav" aria-label="Sections">
+        <a href="#craft">Craft</a>
+        <a href="#approach">Approach</a>
+        <a href="#numbers">Numbers</a>
+        <a href="#contact">Contact</a>
+      </nav>
+      <button class="theme" type="button" id="theme-toggle" aria-pressed="false">
+        <span class="theme__label">Dark</span>
+        <span class="theme__dot" aria-hidden="true"></span>
+      </button>
+    </header>
+
+    <main id="top">
+      <section class="hero">
+        <div class="hero__text">
+          <h1 class="hero__name">
+            <span class="hero__line"><span>Mohammed</span></span>
+            <span class="hero__line"><span>Khaled</span></span>
+          </h1>
+
+          <p class="hero__lede">
+            I build websites end to end: the markup, the styling, the motion, the deploy. This page is
+            the first thing I am willing to put my name on, so it is built the way I think a site
+            should be built.
+          </p>
+
+          <dl class="hero__meta">
+            <div>
+              <dt>Based in</dt>
+              <dd>Cairo, Egypt</dd>
+            </div>
+            <div>
+              <dt>Local time</dt>
+              <dd><time id="clock" datetime="">—</time></dd>
+            </div>
+            <div>
+              <dt>Writes</dt>
+              <dd>HTML, CSS, TypeScript</dd>
+            </div>
+            <div>
+              <dt>This page</dt>
+              <dd>No framework. <span data-metric="css">—</span> of CSS.</dd>
+            </div>
+          </dl>
+        </div>
+
+        <figure class="hero__portrait">
+          <picture>
+            <source srcset="/images/hero.webp" type="image/webp" />
+            <img
+              src="/images/hero.jpg"
+              width="1200"
+              height="1500"
+              alt="Mohammed Khaled, looking down at his watch in the window light"
+              fetchpriority="high"
+            />
+          </picture>
+          <figcaption>Cairo, 2026.</figcaption>
+        </figure>
+      </section>
+
+      <section class="craft" id="craft" aria-labelledby="craft-title">
+        <div class="section-head">
+          <h2 id="craft-title">Craft</h2>
+          <p>
+            The page is the sample. Four decisions, the values behind them, and a switch to see the
+            grid they sit on.
+          </p>
+        </div>
+
+        <div class="work__body">
+          <ol class="stack">
+            <li>
+              <article class="card" id="c-type" style="--i: 0">
+                <div class="card__main">
+                  <p class="card__kind">Type</p>
+                  <h3 class="card__title">One family, two widths</h3>
+                  <p class="card__lede">
+                    Archivo is a variable font, so the headline width is a real axis and not a stretched
+                    image. Headlines sit at 116%, running text at 100%, and every number on the page is
+                    set in a monospace so the columns line up.
+                  </p>
+                  <div class="specimen specimen--type">
+                    <p class="specimen__glyph" aria-hidden="true">Aa</p>
+                    <ul class="scale">
+                      <li><span>Name</span><span data-measure=".hero__name">—</span></li>
+                      <li><span>Heading</span><span data-token="step-3">—</span></li>
+                      <li><span>Body</span><span data-token="step-0">—</span></li>
+                      <li><span>Mono</span><span data-token="step--1">—</span></li>
+                    </ul>
+                  </div>
+                </div>
+                <dl class="card__facts">
+                  <div><dt>Display</dt><dd>Archivo Variable, 116% width, 600</dd></div>
+                  <div><dt>Text</dt><dd>Archivo Variable, 100% width, 400</dd></div>
+                  <div><dt>Numbers</dt><dd>IBM Plex Mono, 400</dd></div>
+                </dl>
+              </article>
+            </li>
+
+            <li>
+              <article class="card" id="c-colour" style="--i: 1">
+                <div class="card__main">
+                  <p class="card__kind">Colour</p>
+                  <h3 class="card__title">Four values, no gradients</h3>
+                  <p class="card__lede">
+                    Paper, ink, a soft ink for secondary text, and one red. The red is only allowed where
+                    something is active, finished or being pointed at. Nothing on this page fades into a
+                    second colour, and nothing glows.
+                  </p>
+                  <ul class="swatches">
+                    <li><span class="swatch" style="--swatch: var(--paper)"></span><span class="swatch__name">Paper</span><span class="swatch__hex" data-hex="paper">—</span></li>
+                    <li><span class="swatch" style="--swatch: var(--ink)"></span><span class="swatch__name">Ink</span><span class="swatch__hex" data-hex="ink">—</span></li>
+                    <li><span class="swatch" style="--swatch: var(--ink-soft)"></span><span class="swatch__name">Soft ink</span><span class="swatch__hex" data-hex="ink-soft">—</span></li>
+                    <li><span class="swatch" style="--swatch: var(--accent)"></span><span class="swatch__name">Oxblood</span><span class="swatch__hex" data-hex="accent">—</span></li>
+                  </ul>
+                </div>
+                <dl class="card__facts">
+                  <div><dt>Contrast</dt><dd>Body text at 5.8:1 or better, both themes</dd></div>
+                  <div><dt>Dark mode</dt><dd>Its own four values, not an inversion</dd></div>
+                  <div><dt>Accent</dt><dd>One role only, never as a surface</dd></div>
+                </dl>
+              </article>
+            </li>
+
+            <li>
+              <article class="card" id="c-layout" style="--i: 2">
+                <div class="card__main">
+                  <p class="card__kind">Layout</p>
+                  <h3 class="card__title">A grid you can look at</h3>
+                  <p class="card__lede">
+                    Twelve columns, one gutter, one edge that everything lines up to. The switch turns
+                    the grid on across the whole page, not just this card, so you can check whether the
+                    page is actually on it.
+                  </p>
+                  <div class="specimen specimen--grid">
+                    <button class="switch" type="button" id="grid-toggle" aria-pressed="false">
+                      <span class="switch__track" aria-hidden="true"><span class="switch__thumb"></span></span>
+                      <span class="switch__label">Show the grid</span>
+                    </button>
+                  </div>
+                </div>
+                <dl class="card__facts">
+                  <div><dt>Columns</dt><dd>12, fluid, minmax(0, 1fr)</dd></div>
+                  <div><dt>Gutter</dt><dd>clamp(1.1rem, 2.4vw, 2.25rem)</dd></div>
+                  <div><dt>Edge</dt><dd>One left edge for every block</dd></div>
+                </dl>
+              </article>
+            </li>
+
+            <li>
+              <article class="card" id="c-motion" style="--i: 3">
+                <div class="card__main">
+                  <p class="card__kind">Motion</p>
+                  <h3 class="card__title">Movement that can be switched off</h3>
+                  <p class="card__lede">
+                    One easing curve for things arriving, a shorter one for things being pointed at.
+                    Cards deal in as you scroll. If the system asks for less motion, all of it stops and
+                    the page is simply there.
+                  </p>
+                  <div class="specimen specimen--motion">
+                    <button class="replay" type="button" id="motion-replay">Run it again</button>
+                    <ul class="dots" id="dots" aria-hidden="true">
+                      <li></li><li></li><li></li><li></li><li></li>
+                    </ul>
+                  </div>
+                </div>
+                <dl class="card__facts">
+                  <div><dt>Arrive</dt><dd>cubic-bezier(.22, .61, .36, 1)</dd></div>
+                  <div><dt>Hover</dt><dd>180ms, transform only</dd></div>
+                  <div><dt>Reduced motion</dt><dd>Everything off, content intact</dd></div>
+                </dl>
+              </article>
+            </li>
+          </ol>
+
+          <nav class="rail" aria-label="Decisions on this page">
+            <ol>
+              <li><a href="#c-type">Type</a></li>
+              <li><a href="#c-colour">Colour</a></li>
+              <li><a href="#c-layout">Layout</a></li>
+              <li><a href="#c-motion">Motion</a></li>
+            </ol>
+          </nav>
+        </div>
+      </section>
+
+      <section class="approach" id="approach" aria-labelledby="approach-title">
+        <div class="section-head">
+          <h2 id="approach-title">How I work</h2>
+          <p>Four rules I keep. They are not values on a poster; they are how this page got finished.</p>
+        </div>
+
+        <dl class="rules">
+          <div>
+            <dt>Results, not speed</dt>
+            <dd>I would rather hand over something finished tomorrow than something half-working today.</dd>
+          </div>
+          <div>
+            <dt>I am the tester</dt>
+            <dd>There is nobody else to catch it. I open the page at 390 pixels before I look at it on a desktop.</dd>
+          </div>
+          <div>
+            <dt>No placeholder content</dt>
+            <dd>Every number on this page was measured from this page. Nothing here is a nicer-looking estimate.</dd>
+          </div>
+          <div>
+            <dt>Every change is a commit</dt>
+            <dd>So when I break something at midnight, I can put it back in the morning.</dd>
+          </div>
+        </dl>
+      </section>
+
+      <section class="tools" id="numbers" aria-labelledby="numbers-title">
+        <div class="section-head">
+          <h2 id="numbers-title">Numbers</h2>
+          <p>Measured from the build, not estimated. If a number moves, it moves here too.</p>
+        </div>
+
+        <table class="inventory">
+          <caption class="visually-hidden">What this page weighs and what it is built from</caption>
+          <thead>
+            <tr><th scope="col">Part</th><th scope="col">Value</th></tr>
+          </thead>
+          <tbody>
+            <tr><th scope="row">Framework</th><td>None</td></tr>
+            <tr><th scope="row">CSS, after minifying</th><td><span data-metric="css-detail">—</span></td></tr>
+            <tr><th scope="row">JavaScript, minified and gzipped</th><td><span data-metric="js-detail">—</span></td></tr>
+            <tr><th scope="row">Animation</th><td>GSAP and ScrollTrigger</td></tr>
+            <tr><th scope="row">Smooth scroll</th><td>Lenis, off when the system asks for less motion</td></tr>
+            <tr><th scope="row">Fonts</th><td>Self-hosted, two families, no third-party request</td></tr>
+            <tr><th scope="row">Build</th><td>Vite</td></tr>
+            <tr><th scope="row">Deploy</th><td>GitHub to Cloudflare Pages</td></tr>
+          </tbody>
+        </table>
+      </section>
+
+      <section class="contact" id="contact" aria-labelledby="contact-title">
+        <div class="section-head">
+          <h2 id="contact-title">Contact</h2>
+        </div>
+        <p class="contact__line">
+          If you want something built, or you want to argue about a decision on this page, write to me.
+        </p>
+        <!-- CONTACT PENDING: Mohammed has not chosen which address to publish. Do not invent one. -->
+        <ul class="contact__links">
+          <li><a href="https://github.com/mohamedkrh4-crypto" target="_blank" rel="noreferrer">GitHub</a></li>
+          <li><span class="pending">Email — to be added</span></li>
+        </ul>
+      </section>
+    </main>
+
+    <footer class="colophon">
+      <p>Set in Archivo and IBM Plex Mono. Built by hand in Cairo.</p>
+      <p>Deployed from GitHub to Cloudflare Pages.</p>
+    </footer>
+  </body>
+</html>
