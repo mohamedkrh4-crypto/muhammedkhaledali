@@ -71,6 +71,8 @@
 
     --radius: 3px;
     --ease-out: cubic-bezier(0.22, 0.61, 0.36, 1);
+    /* The reference's curve for anything that moves: easeOutExpo. */
+    --ease-expo: cubic-bezier(0.16, 1, 0.3, 1);
   }
 
   [data-theme="dark"] {
@@ -143,7 +145,7 @@
 
   :focus-visible {
     outline: 2px solid var(--accent);
-    outline-offset: 3px;
+    outline-offset: 4px;
   }
 
   .visually-hidden {
@@ -168,7 +170,7 @@
     font-family: var(--font-mono);
     font-size: var(--step--1);
     transform: translateY(-120%);
-    transition: transform 160ms var(--ease-out);
+    transition: transform 160ms var(--ease-expo);
   }
 
   .skip:focus-visible {
@@ -276,7 +278,7 @@
     background: currentColor;
     transform: scaleX(0);
     transform-origin: 0 50%;
-    transition: transform 220ms var(--ease-out);
+    transition: transform 220ms var(--ease-expo);
   }
 
   .masthead__nav a:hover,
@@ -823,7 +825,7 @@
     width: 0.95rem;
     height: 0.95rem;
     background: var(--ink-faint);
-    transition: transform 180ms var(--ease-out), background 180ms var(--ease-out);
+    transition: transform 180ms var(--ease-expo), background 180ms var(--ease-out);
   }
 
   .switch[aria-pressed="true"] .switch__track {

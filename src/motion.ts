@@ -32,11 +32,12 @@ export function initMotion() {
   cards.forEach((card, index) => {
     const bits = card.querySelectorAll<HTMLElement>(".card__main > *");
 
+    // The reference's enter values: power2.out, 0.34, stagger 0.03.
     gsap.from(bits, {
       y: 26,
       autoAlpha: 0,
-      duration: 0.7,
-      stagger: 0.07,
+      duration: 0.34,
+      stagger: 0.03,
       ease: "power2.out",
       scrollTrigger: { trigger: card, start: "top 80%", once: true },
     });
