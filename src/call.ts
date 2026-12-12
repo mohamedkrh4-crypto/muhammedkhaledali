@@ -25,7 +25,7 @@ function bind(launcher: HTMLButtonElement, dialog: HTMLDialogElement, decline: H
     const minX = (narrow ? panel.left+14 : 8)-left;
     const maxX = (narrow ? Math.min(panel.right-14,pageRight-14) : pageRight-8)-left-r.width;
     const minY = (narrow ? panel.top+12 : 8)-top;
-    const maxY = (narrow ? panel.bottom-14 : document.documentElement.clientHeight-8)-top-r.height;
+    const maxY = (narrow ? panel.bottom-10 : document.documentElement.clientHeight-8)-top-r.height;
     const clamp = (v: number, low: number, high: number) => Math.max(low, Math.min(high, v));
     const obstacles = [answer, dialog.querySelector('.call-close button'), launcher, note]
       .filter((el): el is Element => el !== null).map(el => el.getBoundingClientRect());

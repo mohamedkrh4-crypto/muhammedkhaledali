@@ -1395,7 +1395,7 @@
     .call-launch:active .call-dial { scale: 0.97; }
   }
   @media (max-width: 480px) {
-    .call-dialog { padding: 22px 18px 76px; }
+    .call-dialog { padding: 22px 18px 44px; }
     .call-intro { gap: 14px; }
     .call-intro h2 { font-size: clamp(20px, 6.5vw, 28px); }
     .call-avatar { width: 65px; height: 65px; }
