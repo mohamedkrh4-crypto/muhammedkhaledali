@@ -76,10 +76,14 @@
   }
 
   [data-theme="dark"] {
-    --paper: #121110;
-    /* 1.96x the ground's lightness, matching the reference's panel-to-ground step.
-       Watch the faint tone against this panel: #8b8678 measures 4.73:1 on it, the
-       smallest text on the page, so raising the panel further drops it under 4.5. */
+    /* The reference's own ground, taken as asked. Against #0A0A0B every tone gains a
+       little: ink 15.88:1, soft 7.78, faint 5.45, accent 7.90. */
+    --paper: #0A0A0B;
+    /* The panel is now 3.63x the ground's lightness rather than 1.96x, so it reads as a
+       clearly lifted slab instead of a subtle one. Nothing on it is under 4.5: ink
+       13.79:1, soft 6.76, faint 4.73, accent 6.86. Darkening the panel raises those
+       numbers (the reference's own #121214 gives faint 5.15) and lightening it drops
+       them, so this is the lightest step the faint tone survives. */
     --paper-raised: #1d1b18;
     --ink: #eae6dc;
     --ink-soft: #a8a294;
@@ -963,7 +967,7 @@
       flex-wrap: wrap;
       height: auto;
       padding-block: 0.4rem 0;
-      gap: 0;
+      row-gap: 0;
     }
 
     .masthead__start {
@@ -1253,5 +1257,143 @@
     transform: scaleY(0);
     transform-origin: 50% 100%;
     pointer-events: none;
+  }
+
+  /* A tone flip swaps the paper under the sheet, so the sheet is the paper. A jump changes
+     nothing underneath, so its sheet is the ink instead: a shutter that reads as a change
+     of place rather than as the page blinking. */
+  .wipe.is-jump {
+    background: var(--ink);
+  }
+}
+
+@layer components {
+  /* Studies: one row of pictures you travel along. The scroll does the travelling,
+     the centre picture carries the weight, and the row stays a row at every width. */
+  .studies {
+    border-top: 1px solid var(--rule);
+    padding-block: clamp(3rem, 8vh, 6rem) 0;
+  }
+
+  .studies__head {
+    display: grid;
+    gap: 0.75rem;
+    padding-inline: var(--gutter);
+    margin-block-end: clamp(1.5rem, 4vh, 3rem);
+  }
+
+  .studies__title {
+    font-size: var(--step-2);
+    letter-spacing: -0.01em;
+  }
+
+  .studies__line {
+    max-width: 46ch;
+    color: var(--ink-soft);
+    text-wrap: pretty;
+  }
+
+  .studies__viewport {
+    overflow: hidden;
+    padding-block-end: clamp(2.5rem, 6vh, 5rem);
+  }
+
+  .studies__track {
+    display: flex;
+    gap: clamp(1rem, 2.5vw, 3rem);
+    padding-inline: var(--gutter);
+    margin: 0;
+    list-style: none;
+    will-change: transform;
+  }
+
+  .study {
+    flex: 0 0 auto;
+    width: clamp(16rem, 30vw, 27rem);
+    scroll-snap-align: center;
+  }
+
+  .study__figure {
+    margin: 0;
+  }
+
+  .study__image {
+    display: block;
+    width: 100%;
+    height: auto;
+    aspect-ratio: var(--study-aspect, 4 / 5);
+    object-fit: cover;
+    background: var(--paper-raised);
+    border: 1px solid var(--rule);
+  }
+
+  .study__caption {
+    display: grid;
+    gap: 0.35rem;
+    margin-block-start: 0.85rem;
+  }
+
+  .study__label {
+    font-family: var(--font-mono);
+    font-size: var(--step--1);
+    text-transform: uppercase;
+    letter-spacing: 0.11em;
+    color: var(--ink-faint);
+  }
+
+  .study__sentence {
+    color: var(--ink-soft);
+    text-wrap: pretty;
+  }
+
+  /* Before the motion module takes over, and on a phone, the row is a swipe with
+     snap points rather than a pinned travel. */
+  .studies:not(.is-live) .studies__track {
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: thin;
+    padding-block-end: 0.75rem;
+  }
+
+  .studies:not(.is-live) .studies__viewport {
+    overflow: visible;
+  }
+
+  /* Live: the head stays on screen with the pictures, so the sentence that says what
+     these are never leaves while a visitor is looking at one. */
+  .is-live .studies {
+    padding-block-end: 0;
+  }
+
+  .is-live .studies__inner {
+    height: 100vh;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: clamp(1rem, 3vh, 2rem);
+    padding-block: clamp(1.25rem, 4vh, 2.5rem);
+  }
+
+  .is-live .studies__head {
+    margin-block-end: 0;
+  }
+
+  .is-live .studies__viewport {
+    flex: 1 1 auto;
+    display: flex;
+    align-items: center;
+    overflow: hidden;
+    padding-block-end: 0;
+  }
+
+  .is-live .study {
+    width: clamp(15rem, 26vw, 23rem);
+  }
+
+  @media (max-width: 899px) {
+    .study {
+      width: min(78vw, 22rem);
+    }
   }
 }

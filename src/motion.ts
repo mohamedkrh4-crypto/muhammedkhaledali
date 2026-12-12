@@ -73,16 +73,28 @@ export function initMotion() {
     });
   });
 
-  // The header links jump to a section on a phone. Lenis holds the scroll position, so
-  // they get the same treatment as the rail, landing the section flush with the top.
-  document.querySelectorAll<HTMLAnchorElement>('.masthead__nav a[href^="#"]').forEach((a) => {
-    a.addEventListener("click", (event) => {
-      const target = document.querySelector<HTMLElement>(a.getAttribute("href") ?? "");
-      if (!target || !lenis) return;
-      event.preventDefault();
-      lenis.scrollTo(target, { offset: 0, duration: 1 });
-      history.pushState(null, "", a.getAttribute("href"));
-    });
+  /* A jump is carried by the sheet: it drops, holds while the page changes underneath,
+     and lifts. Nothing is scrolled through, so the address bar never grows a fragment and
+     the animation is the only cue that a section changed. */
+  document.addEventListener("jump:sheet", (event) => {
+    const cover = (event as CustomEvent<{ cover: number }>).detail.cover;
+    const wipe = document.querySelector<HTMLElement>(".wipe");
+    if (!wipe || !cover) return;
+    const seconds = cover / 1000;
+    wipe.classList.add("is-jump");
+    gsap
+      .timeline({ onComplete: () => wipe.classList.remove("is-jump") })
+      .to(wipe, { scaleY: 1, duration: seconds, ease: "power2.in" })
+      .to(wipe, { scaleY: 0, duration: seconds, ease: "power2.out" }, "+=0.09");
+  });
+
+  // The page was moved under the sheet, so the smooth scroller is told where it now is
+  // rather than being left to animate back to where it thought it was.
+  document.addEventListener("jump:landed", (event) => {
+    const y = (event as CustomEvent<{ y: number }>).detail.y;
+    if (lenis) lenis.scrollTo(y, { immediate: true });
+    else window.scrollTo(0, y);
+    ScrollTrigger.update();
   });
 
   document.querySelectorAll<HTMLAnchorElement>('.rail a[href^="#"]').forEach((a) => {
@@ -137,8 +149,8 @@ function setupScrollDeck(cards: HTMLElement[]) {
   cards.slice(1).forEach((card, i) => {
     const fromLeft = i % 2 === 0;
     gsap.from(card, {
-      xPercent: fromLeft ? -12 : 12,
-      rotate: fromLeft ? -1.4 : 1.4,
+      xPercent: fromLeft ? -8 : 8,
+      rotate: fromLeft ? -1.1 : 1.1,
       autoAlpha: 0,
       duration: 0.6,
       ease: "power2.out",
@@ -207,9 +219,15 @@ function setupPinnedCraft(cards: HTMLElement[]) {
   cards.slice(1).forEach((card, i) => {
     const fromLeft = i % 2 === 0;
 
-    gsap.set(card, { xPercent: fromLeft ? -132 : 132, rotate: fromLeft ? -6 : 6 });
+    /* A card is nearly the width of the screen, so a long slide puts its opening words
+       past the edge, and the deal is scrubbed: a visitor can stop there and hold a half
+       sentence. So the travel is short enough to keep the first words on screen at every
+       point (about a tenth of the viewport) and the card climbs out of the ground over
+       the first third of it, which reads as arriving rather than as parked. */
+    gsap.set(card, { xPercent: fromLeft ? -14 : 14, rotate: fromLeft ? -1.2 : 1.2, opacity: 0 });
 
     at = flip(at) + AIR;
+    timeline.to(card, { opacity: 1, duration: 0.33 }, at);
     timeline.to(card, { xPercent: 0, rotate: 0, duration: 1 }, at);
     // the card underneath settles back a touch, so the deck reads as stacked
     timeline.to(cards[i], { scale: 0.965, y: -10, duration: 1 }, at);

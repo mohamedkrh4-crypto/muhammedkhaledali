@@ -151,3 +151,50 @@ reducedMotion.addEventListener("change", async () => {
   await loadMotion();
   initCursor();
 });
+
+/* ---------- jumps: the sheet carries the change, the address bar does not ---------- */
+
+/* A section link is caught and its default is prevented, so the address bar keeps the bare
+   URL: no fragment, no history entry. The jump is instant rather than scrolled, and the
+   sheet is what tells a visitor the page moved. */
+function jumpTo(target: HTMLElement, isTop: boolean) {
+  const cover = reducedMotion.matches ? 0 : isTop ? 260 : 180;
+  document.dispatchEvent(new CustomEvent("jump:sheet", { detail: { cover } }));
+  const land = () => {
+    const y = isTop ? 0 : Math.round(target.getBoundingClientRect().top + window.scrollY);
+    const move = () => {
+      document.dispatchEvent(new CustomEvent("jump:landed", { detail: { y } }));
+      // Without the motion module nothing is listening, so the jump is done here.
+      if (Math.abs(window.scrollY - y) > 2) window.scrollTo(0, y);
+    };
+    move();
+    // Focus follows the page: leaving it on a link that is now off screen is the thing
+    // that makes these controls a nuisance with a keyboard.
+    const heading = target.querySelector<HTMLElement>("h1, h2") ?? target;
+    if (!heading.hasAttribute("tabindex")) heading.setAttribute("tabindex", "-1");
+    heading.focus({ preventScroll: true });
+    // The browser can move the page while focusing, so the landing is asserted again
+    // afterwards rather than trusted to survive it.
+    move();
+  };
+  if (cover === 0) land();
+  else window.setTimeout(land, cover);
+}
+
+document.querySelectorAll<HTMLAnchorElement>('.masthead__nav a[href^="#"]').forEach((a) => {
+  a.addEventListener("click", (event) => {
+    const target = document.querySelector<HTMLElement>(a.getAttribute("href") ?? "");
+    if (!target) return;
+    event.preventDefault();
+    jumpTo(target, false);
+  });
+});
+
+/* A URL that already carries a fragment from an older link must not jump on load: the page
+   starts at the top and the fragment is dropped, deliberately, rather than leaving the
+   browser to move the page unannounced. The skip link is untouched: it is a real anchor for
+   a keyboard, not a section link. */
+if (location.hash) {
+  history.replaceState(null, "", location.pathname + location.search);
+  window.scrollTo(0, 0);
+}
