@@ -1036,6 +1036,7 @@
     display: block;
     overflow: clip;
     border-radius: var(--radius);
+    background: var(--paper);
   }
 
   .hero__portrait img {
@@ -1434,6 +1435,26 @@
 }
 
 @layer cursor {
+  /* The portrait holds the page's ink at rest. A pointer passing over it warms the
+     whole plate to the accent red; a touch screen gets the same warmth at half
+     strength, because there is no hover to end it. */
+  .hero__portrait img {
+    transition: filter 240ms linear;
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .hero__portrait:hover img,
+    .hero__portrait:focus-within img {
+      filter: url(#portrait-red);
+    }
+  }
+
+  @media (hover: none) {
+    .hero__portrait img {
+      filter: url(#portrait-mid);
+    }
+  }
+
   @media (hover: hover) and (pointer: fine) {
 
     :is(.rail button, .card__link, .contact__links a) {
