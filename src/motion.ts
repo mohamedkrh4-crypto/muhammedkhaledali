@@ -7,6 +7,9 @@ gsap.registerPlugin(ScrollTrigger);
 let lenis: Lenis | null = null;
 let started = false;
 let pinnedDeck: ScrollTrigger | undefined;
+let pinnedTimeline: gsap.core.Timeline | undefined;
+let deckCards: HTMLElement[] = [];
+let deckSettled: number[] = [];
 const deckWipes = new Set<gsap.core.Timeline>();
 
 export function landJump(y: number) {
@@ -36,6 +39,7 @@ export function initMotion() {
   });
 
   const cards = gsap.utils.toArray<HTMLElement>(".stack > li > .card");
+  deckCards = cards;
   const wide = window.matchMedia("(min-width: 60rem)");
   const pinned = wide.matches;
 
@@ -71,7 +75,7 @@ export function initMotion() {
   });
 
   cards.forEach((card) => {
-    const link = document.querySelector<HTMLElement>(`.rail a[href="#${card.id}"]`);
+    const link = document.querySelector<HTMLElement>(`.rail button[data-decision="${card.id}"]`);
     if (!link) return;
 
     ScrollTrigger.create({
@@ -80,18 +84,9 @@ export function initMotion() {
       end: "bottom 45%",
       onToggle: (self) => {
         if (!self.isActive) return;
-        document.querySelectorAll(".rail a").forEach((a) => a.removeAttribute("aria-current"));
+        document.querySelectorAll(".rail button").forEach((a) => a.removeAttribute("aria-current"));
         link.setAttribute("aria-current", "true");
       },
-    });
-  });
-
-  document.querySelectorAll<HTMLAnchorElement>('.rail a[href^="#"]').forEach((a) => {
-    a.addEventListener("click", (event) => {
-      const target = document.querySelector<HTMLElement>(a.getAttribute("href") ?? "");
-      if (!target || !lenis) return;
-      event.preventDefault();
-      lenis.scrollTo(target, { offset: -84, duration: 1.1 });
     });
   });
 
@@ -168,7 +163,7 @@ function setupScrollDeck(cards: HTMLElement[]) {
 
 function setupPinnedCraft(cards: HTMLElement[]) {
   const craft = document.querySelector<HTMLElement>(".craft");
-  const rail = document.querySelectorAll<HTMLAnchorElement>(".rail a");
+  const rail = document.querySelectorAll<HTMLButtonElement>(".rail button");
   if (!craft || cards.length === 0) return;
 
   document.documentElement.classList.add("is-pinned");
@@ -198,6 +193,8 @@ function setupPinnedCraft(cards: HTMLElement[]) {
   });
 
   pinnedDeck = timeline.scrollTrigger;
+  pinnedTimeline = timeline;
+  deckSettled = [0];
 
   // The tone turns with every card: the sheet rises, the theme flips while the sheet
   // is the only thing on screen, and the sheet falls away onto the new tone. Each flip
@@ -232,6 +229,8 @@ function setupPinnedCraft(cards: HTMLElement[]) {
     timeline.to(card, { xPercent: 0, scale: 1, rotate: 0, duration: 0.84 }, at + 0.17);
     timeline.to(previous, { opacity: 0, scale: 0.965, y: -10, duration: 0.17 }, at);
     timeline.to(card, { opacity: 1, duration: 0.25, ease: "power2.out" }, at + 0.17);
+    // Where this card is settled and legible: the rail brings the deck here in one step.
+    deckSettled[i + 1] = at + 1;
     at += 1 + AIR;
   });
 
@@ -243,10 +242,53 @@ function setupPinnedCraft(cards: HTMLElement[]) {
   setActive(0);
 }
 
+/* The rail switches the deck instead of moving the page. While the section is pinned the
+   cards sit in one place stacked, so a decision can come to the front where the visitor
+   already is. The scroll offset is aligned in the same frame, without animation, so the
+   scroll-driven state agrees with the card on screen and the next scroll carries on from
+   there. Only opacity and lateral position move, so the deck's own settle-back tweens are
+   left alone. */
+export function showDecision(index: number): boolean {
+  const timeline = pinnedTimeline;
+  const st = pinnedDeck;
+  if (!timeline || !st || deckCards.length === 0) return false;
+  const card = deckCards[index];
+  if (!card) return false;
+  const shown = deckCards.filter((c) => Number(getComputedStyle(c).opacity) > 0.5);
+  if (shown.includes(card)) return true;
+
+  const target = st.start + ((deckSettled[index] ?? 0) / (timeline.duration() || 1)) * (st.end - st.start);
+  if (lenis) lenis.scrollTo(target, { immediate: true });
+  else window.scrollTo({ top: target, behavior: "instant" });
+  ScrollTrigger.update();
+  st.getTween()?.progress(1);
+
+  const outgoing = shown.filter((c) => c !== card);
+  if (outgoing.length > 0) {
+    gsap.set(outgoing, { opacity: 1, visibility: "visible" });
+    gsap.to(outgoing, { opacity: 0, duration: 0.42, ease: "power2.in" });
+  }
+  const side = index % 2 === 0 ? -1 : 1;
+  gsap.set(card, { visibility: "visible" });
+  gsap.fromTo(card, { opacity: 0, xPercent: side * 2.6 },
+    { opacity: 1, xPercent: 0, duration: 0.62, ease: "power2.out" });
+  return true;
+}
+
+/* Below the pin the cards sit one after another, so the same press moves the reading
+   position to that decision instead. No fragment is written either way. */
+export function glideTo(y: number, animate: boolean) {
+  if (lenis) lenis.scrollTo(y, animate ? { duration: 0.9 } : { immediate: true });
+  else window.scrollTo({ top: y, behavior: animate ? "smooth" : "instant" });
+}
+
 export function stopMotion() {
   if (!started) return;
   ScrollTrigger.getAll().forEach((t) => t.kill());
   pinnedDeck = undefined;
+  pinnedTimeline = undefined;
+  deckCards = [];
+  deckSettled = [];
   deckWipes.clear();
   lenis?.destroy();
   lenis = null;

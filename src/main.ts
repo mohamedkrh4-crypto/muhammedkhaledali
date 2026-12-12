@@ -9,6 +9,12 @@ import { initCursor, stopCursor } from "./cursor";
 const root = document.documentElement;
 const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
 
+/* A decision used to be a hash link. If a visitor arrives holding one, drop it without
+   adding an entry to the history stack. */
+if (/^#c-(type|colour|layout|motion)$/.test(window.location.hash)) {
+  window.history.replaceState(null, "", window.location.pathname + window.location.search);
+}
+
 const proof = document.querySelector<HTMLElement>(".hero__portrait picture");
 if (proof && !reducedMotion.matches && "IntersectionObserver" in window) {
   const view = new IntersectionObserver(([entry]) => {
@@ -162,6 +168,32 @@ reducedMotion.addEventListener("change", async () => {
   }
   await loadMotion();
   initCursor();
+});
+
+/* ---------- the rail switches the decision; it never adds to the address ---------- */
+
+const decisions = Array.from(document.querySelectorAll<HTMLButtonElement>(".rail button[data-decision]"));
+const decisionCards = Array.from(document.querySelectorAll<HTMLElement>(".stack > li > .card"));
+
+function setDecision(index: number) {
+  decisions.forEach((button, i) => {
+    if (i === index) button.setAttribute("aria-current", "true");
+    else button.removeAttribute("aria-current");
+  });
+}
+
+decisions.forEach((button, index) => {
+  button.addEventListener("click", () => {
+    const switched = motion?.showDecision(index) ?? false;
+    const card = decisionCards[index];
+    if (!switched && card) {
+      const y = Math.round(card.getBoundingClientRect().top + window.scrollY - 84);
+      const animate = !reducedMotion.matches;
+      if (motion) motion.glideTo(y, animate);
+      else window.scrollTo({ top: y, behavior: animate ? "smooth" : "instant" });
+    }
+    setDecision(index);
+  });
 });
 
 /* ---------- jumps: the sheet carries the change, the address bar does not ---------- */
