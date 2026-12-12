@@ -40,6 +40,9 @@ export function initStrip() {
       const copy = card.cloneNode(true) as HTMLElement;
       copy.setAttribute("aria-hidden", "true");
       copy.querySelectorAll("img").forEach((img) => img.setAttribute("alt", ""));
+      /* The copy is for the eye, not the keyboard: without this every piece would be a
+         second tab stop with the same name. */
+      copy.querySelectorAll("a, button").forEach((el) => el.setAttribute("tabindex", "-1"));
       track.append(copy);
     }
     duplicated = true;

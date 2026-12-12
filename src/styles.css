@@ -539,6 +539,37 @@ html.is-menu-open body { overflow: hidden; }
     color: var(--ink-soft);
   }
 
+  /* On a phone the two columns become one stack: the title reads first and the
+     description sits under it, instead of the description holding a right column that
+     leaves the title stranded below an empty half. */
+  @media (max-width: 47.999rem) {
+    .section-head {
+      grid-template-columns: minmax(0, 1fr);
+      align-items: start;
+    }
+
+    .section-head h2,
+    .section-head p {
+      grid-column: 1 / -1;
+    }
+
+    .section-head p {
+      margin-block-start: 0.9rem;
+    }
+
+    /* The row still has to hint that it continues, but the fade belongs on the side the
+       row leaves by, not over the card someone is reading. */
+    .strip__viewport {
+      mask-image: linear-gradient(to right, #000 0, #000 calc(100% - 2.5rem), transparent);
+      /* A finger swipe settles on a card's own edge, so the piece someone stopped on is
+         whole: picture, label and line all inside the plate. Proximity, not mandatory, so
+         the row's own drift is never yanked back mid-move. */
+      scroll-snap-type: x proximity;
+    }
+
+    .strip__card {
+      scroll-snap-align: start;
+    }
   }
 
   .work {

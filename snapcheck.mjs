@@ -1,0 +1,21 @@
+import { chromium } from "playwright";
+const browser = await chromium.launch();
+const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true, deviceScaleFactor: 2 });
+const page = await ctx.newPage();
+await page.goto("http://localhost:4206/", { waitUntil: "networkidle" });
+await page.evaluate(() => document.documentElement.dataset.theme = "light");
+await page.evaluate(() => document.querySelector("#work").scrollIntoView({ block: "start" }));
+await page.waitForTimeout(1200);
+const vp = await page.$("[data-strip-viewport]");
+const b = await vp.boundingBox();
+await page.mouse.move(b.x + b.width / 2, b.y + b.height / 2);
+await page.mouse.wheel(420, 0);
+await page.waitForTimeout(1600);
+const after = await page.evaluate(() => {
+  const v = document.querySelector("[data-strip-viewport]");
+  const cards = [...v.querySelectorAll(".strip__card")].slice(0, 4).map((c) => c.offsetLeft);
+  return { scrollLeft: Math.round(v.scrollLeft), cardOffsets: cards.map((o) => o - parseFloat(getComputedStyle(v.querySelector(".strip__track")).paddingLeft)) };
+});
+await page.screenshot({ path: "/downloads/s2-390-settled.png" });
+console.log(JSON.stringify(after));
+await browser.close();
