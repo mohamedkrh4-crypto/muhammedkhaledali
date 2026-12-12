@@ -1,19 +1,28 @@
-# Portfolio — requests
+# Portfolio — every request, in order
 
-Every request Mohammed makes, in the order he made it. An item is removed only once it is 100% done and live.
+An item leaves this file only when it is done and live. Live site: https://muhammedkhaledali.pages.dev
 
-| # | Request | State |
-|---|---------|-------|
-| 1 | Build a page that presents him as a professional programmer, like professional programmers present themselves | in progress |
-| 2 | Use the strongest libraries and strongest methods; scroll should move things, reveal cards, and animate impressively | in progress |
-| 3 | The page is a display of capability ("صفحة استعراض امكانيات") | in progress |
-| 4 | Nothing on it may read as AI-made, 0% AI / 100% human | in progress |
-| 5 | Publish to GitHub | not started |
-| 6 | Deploy on Cloudflare Pages through GitHub | not started |
-| 7 | Ask him for everything needed: photos, information about him | asked 12 Dec 13:07 |
+| # | Request (his words, condensed) | State |
+|---|--------------------------------|-------|
+| 1 | Build a page that presents him as a professional programmer | done |
+| 2 | Use the strongest libraries and methods; scroll should move things, reveal cards, animate impressively | done: GSAP + ScrollTrigger card stack, sticky rail, CSS intro |
+| 3 | The page is a display of capability | done: the craft section is the sample |
+| 4 | Nothing on it may read as AI-made, 0% AI | done as far as it can be measured: impeccable clean, axe clean, Lighthouse 96/100/100/100 |
+| 5 | Publish to GitHub | done: github.com/mohamedkrh4-crypto/muhammedkhaledali |
+| 6 | Deploy on Cloudflare Pages through GitHub | done: muhammedkhaledali.pages.dev, redeploys on every push to master |
+| 7 | Ask him for everything needed: photos, information | done, answered |
 | 8 | Site in English | done |
-| 9 | A week is acceptable if it needs it | noted |
-| 10 | Do not put the sites he has made so far on the page, until he has built genuinely strong things (12 Dec 13:08) | applied: no project list, no links |
-| 11 | Decide whether the work section disappears or stays as an empty frame signalling work to come | waiting on his answer |
+| 9 | A week is acceptable if needed | noted, not needed |
+| 10 | Do not show the sites he has made so far (12 Dec 13:08) | done: no project list, no links, no empty frame |
+| 11 | Work section removed entirely, confirmed twice (12 Dec 13:11) | done |
+| 12 | Name in his own casing: muhammed khaled ali, lowercase, everywhere | done, including title, meta and OG card |
+| 13 | Email muhammed.khaled.kh@gmail.com on the page | done |
+| 14 | Phone 01094606019 on the page, he approved it being public | done, tel link |
+| 15 | GitHub profile not linked | done: not linked |
+| 16 | Free pages.dev subdomain | done: muhammedkhaledali.pages.dev |
+| 17 | Use every applicable skill, not a subset (12 Dec 13:16) | done: impeccable detector, modern-web-guidance scan, axe, Lighthouse, 390/768/1440 renders, 200% zoom, contrast both themes |
+| 18 | Photos: real one first, generated variants allowed | real photo on the page; the generated desk variant is unused and unpublished |
 
-Open questions asked 12 Dec 13:07: photos (2-3) and permission to publish them; exact name; contact method; subdomain or custom domain; whether the page may say he is 18 and in his second baccalaureate year; GitHub profile and repo links to show.
+## Open
+- The generated desk portrait (variant B) is approved in principle but has no placement. It would need an About block, and an About block needs his say on whether the page mentions his age and his school year.
+- Custom domain: not wanted for now, no budget.
