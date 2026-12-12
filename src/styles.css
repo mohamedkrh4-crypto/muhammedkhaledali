@@ -1411,14 +1411,96 @@ html.is-menu-open body { overflow: hidden; }
      advances the scroll, which is why nothing fights the gesture someone actually uses. */
   .strip {
     border-top: 1px solid var(--rule);
-    padding-block: clamp(3rem, 8vh, 6rem);
+  }
+
+  /* The hold: the section stays put while the page scrolls and the row travels through it.
+     The height is set from the row's own overflow by the script, so the last card lands
+     exactly as the hold ends. Without script, without sticky, or with motion turned down,
+     none of this applies and the row is a plain sideways scroller. */
+  .strip__pin {
+    position: relative;
+  }
+
+  .strip__inner {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: clamp(1rem, 3vh, 2.25rem);
+    padding-block: clamp(3rem, 8vh, 6rem) clamp(2rem, 6vh, 4rem);
+  }
+
+  .strip__head {
+    display: grid;
+    gap: 0.6rem;
+    min-width: 0;
+    padding-inline: var(--gutter);
+  }
+
+  .strip__kicker {
+    font-family: var(--font-mono);
+    font-size: var(--step--1);
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    color: var(--ink-faint);
+  }
+
+  .strip__name {
+    font-family: var(--font-serif);
+    font-size: clamp(2.6rem, 8.4vw, 6.6rem);
+    font-weight: 400;
+    line-height: 0.94;
+    letter-spacing: -0.02em;
+    text-wrap: nowrap;
+  }
+
+  .strip__intro {
+    max-width: 46ch;
+    color: var(--ink-soft);
+  }
+
+  /* Every letter of the name is its own box, so the wave can lift and turn them one at a
+     time and the split can ride along with it. Nothing here runs without the hold: a
+     reduced-motion reader and a page without script get the name standing still. */
+  .wave__l {
+    display: inline-block;
+    white-space: pre;
+    transform-origin: 50% 70%;
+  }
+
+  .strip[data-pin="on"] .wave__l {
+    animation: wave 4.2s cubic-bezier(0.45, 0, 0.55, 1) infinite;
+    animation-delay: calc(var(--i) * -0.155s);
+    will-change: transform;
+  }
+
+  .strip.is-paused .wave__l {
+    animation-play-state: paused;
+  }
+
+  @keyframes wave {
+    0%,
+    38%,
+    62%,
+    100% {
+      transform: translate3d(0, 0, 0) rotate(0deg);
+      text-shadow: 0.03em 0 0 rgba(96, 232, 255, 0), -0.03em 0 0 rgba(255, 150, 62, 0);
+    }
+    18% {
+      transform: translate3d(0, -0.085em, 0) rotate(-1.4deg);
+    }
+    50% {
+      transform: translate3d(0, 0, 0) rotate(0deg);
+      text-shadow: 0.042em 0 0 rgba(96, 232, 255, 0.75), -0.042em 0 0 rgba(255, 150, 62, 0.75);
+    }
+    82% {
+      transform: translate3d(0, 0.075em, 0) rotate(1.4deg);
+    }
   }
 
   .strip__viewport {
     overflow-x: auto;
     overflow-y: hidden;
     scrollbar-width: none;
-    cursor: grab;
     overscroll-behavior-x: contain;
     /* The row runs to both edges and fades out rather than stopping at a hard cut. */
     mask-image: linear-gradient(to right, transparent, #000 3.5rem, #000 calc(100% - 3.5rem), transparent);
@@ -1431,10 +1513,6 @@ html.is-menu-open body { overflow: hidden; }
   .strip__viewport:focus-visible {
     outline: 2px solid var(--ink);
     outline-offset: 4px;
-  }
-
-  .strip__viewport.is-dragging {
-    cursor: grabbing;
   }
 
   /* The row fades on the side it leaves by. On a phone the left edge is where someone
@@ -1459,6 +1537,8 @@ html.is-menu-open body { overflow: hidden; }
   .strip__card {
     flex: 0 0 auto;
     width: clamp(16rem, 34vw, 30rem);
+    scroll-snap-align: start;
+    transform-origin: 50% 100%;
   }
 
   /* Each piece sits on a raised mount, because three of the four captures are drawn on the
@@ -1502,9 +1582,44 @@ html.is-menu-open body { overflow: hidden; }
     max-width: 42ch;
   }
 
+  /* The hold itself. */
+  .strip[data-pin="on"] .strip__inner {
+    position: sticky;
+    top: 0;
+    min-height: 100svh;
+    padding-block: clamp(4rem, 11vh, 7rem) clamp(2rem, 7vh, 4rem);
+    overflow: clip;
+  }
+
+  .strip[data-pin="on"] .strip__viewport {
+    overflow: hidden;
+    mask-image: none;
+    -webkit-mask-image: none;
+  }
+
+  .strip[data-pin="on"] .strip__track {
+    will-change: transform;
+  }
+
+  .strip[data-pin="off"] .wave__l {
+    animation: none;
+    text-shadow: none;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .wave__l {
+      animation: none;
+      text-shadow: none;
+    }
+  }
+
   @media (max-width: 40rem) {
     .strip__card {
       width: min(82vw, 22rem);
+    }
+
+    .strip__name {
+      font-size: clamp(1.55rem, 8.5vw, 3rem);
     }
   }
 }

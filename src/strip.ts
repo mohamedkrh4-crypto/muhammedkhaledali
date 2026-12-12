@@ -1,192 +1,131 @@
-/* The work strip moves on its own, stops when a pointer or a finger is on it, and can be
-   dragged. It is a real horizontal scroller underneath: the script only advances
-   scrollLeft, so a phone swipes it, a keyboard arrows it and a trackpad scrolls it, and
-   nothing here fights the gesture people actually use. */
+/* The work section holds while the page scrolls and the row travels sideways through it,
+   which is what the reference does. The hold's own height comes from the row's overflow, so
+   the last card lands exactly as the hold ends and there is nothing left to scroll against.
+   Where the hold cannot work (no sticky, reduced motion) the section is a plain sideways
+   scroller, which is what the markup is before any script runs. */
 
-const SPEED = 28;          // px per second, slow enough to read a caption as it passes
-const RESUME_AFTER = 2200; // ms of quiet after the last interaction before it moves again
+const ARC_LIFT = 34;   // px a card at the edge of the screen rises
+const ARC_TILT = 3.2;  // degrees a card at the edge of the screen turns
 
 export function initStrip() {
+  const section = document.querySelector<HTMLElement>(".strip");
+  const pin = document.querySelector<HTMLElement>("[data-strip-pin]");
+  const inner = document.querySelector<HTMLElement>(".strip__inner");
   const viewport = document.querySelector<HTMLElement>("[data-strip-viewport]");
   const track = document.querySelector<HTMLElement>("[data-strip-track]");
-  if (!viewport || !track) return;
+  if (!section || !pin || !inner || !viewport || !track) return;
 
-  const originals = Array.from(track.children) as HTMLElement[];
-  if (originals.length === 0) return;
-
+  const cards = Array.from(track.children) as HTMLElement[];
   const reduce = matchMedia("(prefers-reduced-motion: reduce)");
-  let duplicated = false;
-  let paused = false;
-  let dragging = false;
-  let onScreen = false;
-  let holdUntil = 0;
+  const supported = CSS.supports("position", "sticky") && CSS.supports("height", "100svh");
+  let travel = 0;
   let frame = 0;
-  let last = 0;
 
-  /* A second copy of the row makes the loop seamless: once the first copy has passed, the
-     scroller is moved back by exactly one copy's travel and nothing jumps. The copy is
-     hidden from assistive technology, so the row is announced once. */
-  /* The travel of one copy is measured between the two copies' first cards, so the gap,
-     the padding and any change of card width are already in the number. */
-  const travel = () => {
-    const second = track.children[originals.length] as HTMLElement | undefined;
-    if (!second) return 0;
-    return second.offsetLeft - originals[0].offsetLeft;
+  /* The name above the row waves one letter at a time. The letters are split here rather
+     than written into the page, so the heading stays one readable string for a screen
+     reader and for anyone without script. */
+  const name = section.querySelector<HTMLElement>("[data-wave]");
+  if (name) {
+    const text = (name.textContent ?? "").trim().replace(/\s+/g, " ");
+    name.setAttribute("aria-label", text);
+    name.textContent = "";
+    Array.from(text).forEach((ch, i) => {
+      const span = document.createElement("span");
+      span.className = "wave__l";
+      span.style.setProperty("--i", String(i));
+      span.setAttribute("aria-hidden", "true");
+      span.textContent = ch === " " ? "\u00a0" : ch;
+      name.append(span);
+    });
+  }
+
+  const measure = () => {
+    travel = Math.max(0, Math.round(track.scrollWidth - viewport.clientWidth));
+    pin.style.height = `${Math.round(inner.getBoundingClientRect().height + travel)}px`;
   };
 
-  const duplicate = () => {
-    if (duplicated) return;
-    for (const card of originals) {
-      const copy = card.cloneNode(true) as HTMLElement;
-      copy.setAttribute("aria-hidden", "true");
-      copy.querySelectorAll("img").forEach((img) => img.setAttribute("alt", ""));
-      /* The copy is for the eye, not the keyboard: without this every piece would be a
-         second tab stop with the same name. */
-      copy.querySelectorAll("a, button").forEach((el) => el.setAttribute("tabindex", "-1"));
-      track.append(copy);
-    }
-    duplicated = true;
-  };
-
-  const unduplicate = () => {
-    if (!duplicated) return;
-    Array.from(track.children).slice(originals.length).forEach((node) => node.remove());
-    duplicated = false;
-  };
-
-  const wrap = () => {
-    if (!duplicated) return;
-    const span = travel();
-    if (span <= 0) return;
-    if (viewport.scrollLeft >= span) viewport.scrollLeft -= span;
-    else if (viewport.scrollLeft < 0) viewport.scrollLeft += span;
-  };
-
-  /* A scroll offset is whole pixels, so a fraction of a pixel per frame would round away
-     to nothing. The remainder is carried between frames and the whole pixels are spent. */
-  let carry = 0;
-  const tick = (now: number) => {
-    frame = requestAnimationFrame(tick);
-    const dt = last === 0 ? 16 : Math.min(64, now - last);
-    last = now;
-    if (reduce.matches || !onScreen || paused || dragging || now < holdUntil) return;
-    carry += (SPEED * dt) / 1000;
-    const whole = Math.floor(carry);
-    if (whole > 0) {
-      carry -= whole;
-      viewport.scrollLeft += whole;
-      wrap();
+  /* The row's arc: a card near the middle of the screen sits flat, and the further out it
+     is the higher and more tilted it rides, which is the curve the reference's row has. */
+  const place = (progress: number) => {
+    const half = viewport.clientWidth / 2;
+    track.style.transform = `translate3d(${-Math.round(progress * travel)}px, 0, 0)`;
+    for (const card of cards) {
+      const centre = card.offsetLeft + card.offsetWidth / 2 - progress * travel;
+      const t = Math.max(-1, Math.min(1, (centre - half) / half));
+      const lift = -Math.pow(Math.abs(t), 1.7) * ARC_LIFT;
+      card.style.transform = `translate3d(0, ${lift.toFixed(2)}px, 0) rotate(${(t * ARC_TILT).toFixed(2)}deg)`;
     }
   };
 
-  const start = () => {
-    if (frame !== 0) return;
-    last = 0;
-    frame = requestAnimationFrame(tick);
-  };
-
-  const stop = () => {
-    if (frame === 0) return;
-    cancelAnimationFrame(frame);
+  const render = () => {
     frame = 0;
+    if (travel <= 0) {
+      place(0);
+      return;
+    }
+    const rect = pin.getBoundingClientRect();
+    const progress = Math.max(0, Math.min(1, -rect.top / travel));
+    place(progress);
   };
 
-  const hold = (ms = RESUME_AFTER) => {
-    holdUntil = performance.now() + ms;
+  const onScroll = () => {
+    if (frame === 0) frame = requestAnimationFrame(render);
   };
 
-  /* Nothing moves while the row is off screen, so a visitor reading the hero is not paying
-     for a loop they cannot see. */
+  const enable = () => {
+    section.dataset.pin = "on";
+    measure();
+    render();
+    addEventListener("scroll", onScroll, { passive: true });
+    addEventListener("resize", measure);
+  };
+
+  const disable = () => {
+    section.dataset.pin = "off";
+    removeEventListener("scroll", onScroll);
+    removeEventListener("resize", measure);
+    pin.style.height = "";
+    track.style.transform = "";
+    for (const card of cards) card.style.transform = "";
+  };
+
+  /* Arrow keys on the row move the page through the hold, so the row is reachable by
+     keyboard the same way a scroll reaches it. */
+  viewport.addEventListener("keydown", (event) => {
+    if (section.dataset.pin !== "on" || travel <= 0) return;
+    const step = travel / Math.max(1, cards.length - 1);
+    if (event.key === "ArrowRight") {
+      event.preventDefault();
+      scrollBy({ top: step, behavior: "smooth" });
+    } else if (event.key === "ArrowLeft") {
+      event.preventDefault();
+      scrollBy({ top: -step, behavior: "smooth" });
+    }
+  });
+
+  /* The wave only runs while the section is on screen: a phone is not asked to animate a
+     name nobody is looking at. */
   new IntersectionObserver(
     (entries) => {
-      onScreen = entries.some((entry) => entry.isIntersecting);
+      section.classList.toggle("is-paused", !entries.some((entry) => entry.isIntersecting));
     },
-    { rootMargin: "160px" },
-  ).observe(viewport);
+    { rootMargin: "0px" },
+  ).observe(pin);
 
-  viewport.addEventListener("pointerenter", () => {
-    paused = true;
-  });
-  viewport.addEventListener("pointerleave", () => {
-    paused = false;
-    hold(500);
-  });
-  viewport.addEventListener("focusin", () => {
-    paused = true;
-  });
-  viewport.addEventListener("focusout", () => {
-    paused = false;
-    hold(500);
-  });
-  viewport.addEventListener("wheel", () => hold(), { passive: true });
-  viewport.addEventListener("keydown", () => hold());
-
-  /* A finger on the row stops it, and the browser does the scrolling itself. */
-  viewport.addEventListener("touchstart", () => {
-    dragging = true;
-  }, { passive: true });
-  viewport.addEventListener("touchend", () => {
-    dragging = false;
-    hold();
-  }, { passive: true });
-  viewport.addEventListener("touchcancel", () => {
-    dragging = false;
-    hold();
-  }, { passive: true });
-
-  /* A mouse drags the row. Only the mouse: a pointer that came from a finger is already
-     scrolling the row, and taking it over would double the movement. */
-  let startX = 0;
-  let startLeft = 0;
-  let pointer = -1;
-  let moved = false;
-
-  viewport.addEventListener("pointerdown", (event) => {
-    if (event.pointerType !== "mouse" || event.button !== 0) return;
-    dragging = true;
-    moved = false;
-    startX = event.clientX;
-    startLeft = viewport.scrollLeft;
-    pointer = event.pointerId;
-    viewport.setPointerCapture(pointer);
-    viewport.classList.add("is-dragging");
-  });
-
-  viewport.addEventListener("pointermove", (event) => {
-    if (!dragging || event.pointerId !== pointer) return;
-    const dx = event.clientX - startX;
-    if (Math.abs(dx) > 3) moved = true;
-    viewport.scrollLeft = startLeft - dx;
-    wrap();
-  });
-
-  const endDrag = (event: PointerEvent) => {
-    if (!dragging || event.pointerId !== pointer) return;
-    dragging = false;
-    pointer = -1;
-    viewport.classList.remove("is-dragging");
-    hold();
+  const apply = () => {
+    if (reduce.matches || !supported) disable();
+    else enable();
   };
 
-  viewport.addEventListener("pointerup", endDrag);
-  viewport.addEventListener("pointercancel", endDrag);
+  reduce.addEventListener("change", apply);
+  apply();
 
-  /* A drag that ends on a picture must not also count as a click on it. */
-  viewport.addEventListener("click", (event) => {
-    if (moved) event.preventDefault();
-  }, true);
-
-  reduce.addEventListener("change", () => {
-    if (reduce.matches) {
-      unduplicate();
-      stop();
-    } else {
-      duplicate();
-      start();
+  /* A late webfont or a changed card width changes the row's travel, so the hold is
+     measured again once the page has settled. */
+  addEventListener("load", () => {
+    if (section.dataset.pin === "on") {
+      measure();
+      render();
     }
   });
-
-  if (reduce.matches) return;
-  duplicate();
-  start();
 }
