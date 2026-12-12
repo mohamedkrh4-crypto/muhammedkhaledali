@@ -83,6 +83,17 @@ export function initMotion() {
     );
   });
 
+  // Keyboard focus must land on something visible: Lenis holds the scroll position, so
+  // bring an off-screen focused element into view at once.
+  document.addEventListener("focusin", (event) => {
+    const el = event.target as HTMLElement | null;
+    if (!el || !lenis) return;
+    const box = el.getBoundingClientRect();
+    if (box.top < 0 || box.bottom > window.innerHeight) {
+      lenis.scrollTo(el, { immediate: true, offset: -window.innerHeight * 0.3 });
+    }
+  });
+
   ScrollTrigger.refresh();
 }
 

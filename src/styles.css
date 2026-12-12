@@ -46,7 +46,7 @@
     --paper: #e9ebe4;
     --paper-raised: #f3f4ef;
     --ink: #17181a;
-    --ink-soft: #55584b;
+    --ink-soft: #464940;
     --ink-faint: #63675a;
     --rule: #cfd2c6;
     --rule-strong: #b2b6a6;
@@ -279,7 +279,7 @@
     display: grid;
     grid-template-columns: repeat(12, minmax(0, 1fr));
     gap: var(--gap);
-    padding-block: clamp(3rem, 9vw, 7.5rem) clamp(2.5rem, 6vw, 5rem);
+    padding-block: clamp(2rem, 6vw, 4.5rem) clamp(1.5rem, 3vw, 2.5rem);
   }
 
   .hero__name {
