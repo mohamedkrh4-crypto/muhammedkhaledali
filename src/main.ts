@@ -57,6 +57,7 @@ const initial = stored === "dark" || stored === "light"
 
 function setTheme(theme: "light" | "dark") {
   root.dataset.theme = theme;
+  root.style.colorScheme = theme;
   const isDark = theme === "dark";
   themeButton?.setAttribute("aria-pressed", String(isDark));
   if (themeLabel) themeLabel.textContent = isDark ? "Light" : "Dark";

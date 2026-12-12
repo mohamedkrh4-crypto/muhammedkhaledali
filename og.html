@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>og card</title>
+    <script type="module">
+      import "@fontsource-variable/archivo/wdth.css";
+      import "@fontsource/ibm-plex-mono/400.css";
+    </script>
+    <style>
+      * { margin: 0; box-sizing: border-box; }
+      body {
+        width: 1200px;
+        height: 630px;
+        display: grid;
+        grid-template-columns: 1fr 420px;
+        background: #e9ebe4;
+        color: #17181a;
+        font-family: "Archivo Variable", sans-serif;
+        overflow: hidden;
+      }
+      .text { padding: 64px 0 56px 64px; display: flex; flex-direction: column; }
+      h1 {
+        font-size: 108px;
+        line-height: 0.86;
+        letter-spacing: -0.04em;
+        font-weight: 600;
+        font-variation-settings: "wdth" 116;
+      }
+      .rule { height: 1px; background: #b2b6a6; margin: 40px 0 20px; width: 460px; }
+      .role {
+        font-family: "IBM Plex Mono", monospace;
+        font-size: 22px;
+        color: #55584b;
+      }
+      .url {
+        margin-top: auto;
+        font-family: "IBM Plex Mono", monospace;
+        font-size: 20px;
+        color: #63675a;
+      }
+      .dot { color: #7a1f2b; }
+      img { width: 420px; height: 630px; object-fit: cover; object-position: 50% 28%; }
+    </style>
+  </head>
+  <body>
+    <div class="text">
+      <h1>muhammed<br />khaled ali</h1>
+      <div class="rule"></div>
+      <p class="role">front-end developer, cairo <span class="dot">●</span></p>
+      <p class="url">muhammedkhaledali.pages.dev</p>
+    </div>
+    <img src="/images/hero.jpg" alt="" />
+  </body>
+</html>
