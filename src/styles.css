@@ -1162,12 +1162,8 @@
     pointer-events: none;
   }
 
-  /* A tone flip swaps the paper under the sheet, so the sheet is the paper. A jump changes
-     nothing underneath, so its sheet is the ink instead: a shutter that reads as a change
-     of place rather than as the page blinking. */
-  .wipe.is-jump {
-    background: var(--ink);
-  }
+  .is-jumping .wipe { visibility: hidden; }
+
 }
 
 @layer components {

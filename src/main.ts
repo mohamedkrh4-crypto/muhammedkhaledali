@@ -46,7 +46,7 @@ function setTheme(theme: "light" | "dark", remember = true) {
 
 // The scroll can carry the page from one tone to the other. It is not persisted.
 document.addEventListener("pin:theme", () => {
-  setTheme(root.dataset.theme === "dark" ? "light" : "dark", false);
+  if (!root.classList.contains("is-jumping")) setTheme(root.dataset.theme === "dark" ? "light" : "dark", false);
 });
 
 setTheme(initial);
@@ -166,31 +166,48 @@ reducedMotion.addEventListener("change", async () => {
 
 /* ---------- jumps: the sheet carries the change, the address bar does not ---------- */
 
-/* A section link is caught and its default is prevented, so the address bar keeps the bare
-   URL: no fragment, no history entry. The jump is instant rather than scrolled, and the
-   sheet is what tells a visitor the page moved. */
-function jumpTo(target: HTMLElement, isTop: boolean) {
-  const cover = reducedMotion.matches ? 0 : isTop ? 260 : 180;
-  document.dispatchEvent(new CustomEvent("jump:sheet", { detail: { cover } }));
+const jumpShutter = document.querySelector<HTMLElement>(".top-shutter");
+let jumping = false;
+
+async function jumpTo(target: HTMLElement, isTop: boolean) {
+  if (jumping) return;
+  jumping = true;
   const land = () => {
     const y = isTop ? 0 : Math.round(target.getBoundingClientRect().top + window.scrollY);
-    const move = () => {
-      document.dispatchEvent(new CustomEvent("jump:landed", { detail: { y } }));
-      // Without the motion module nothing is listening, so the jump is done here.
-      if (Math.abs(window.scrollY - y) > 2) window.scrollTo(0, y);
-    };
-    move();
-    // Focus follows the page: leaving it on a link that is now off screen is the thing
-    // that makes these controls a nuisance with a keyboard.
+    if (motion && !reducedMotion.matches) {
+      motion.landJump(y);
+      const preferred = localStorage.getItem("theme");
+      setTheme(preferred === "dark" || preferred === "light" ? preferred : initial, false);
+    } else window.scrollTo({ top: y, behavior: "instant" });
     const heading = target.querySelector<HTMLElement>("h1, h2") ?? target;
     if (!heading.hasAttribute("tabindex")) heading.setAttribute("tabindex", "-1");
     heading.focus({ preventScroll: true });
-    // The browser can move the page while focusing, so the landing is asserted again
-    // afterwards rather than trusted to survive it.
-    move();
   };
-  if (cover === 0) land();
-  else window.setTimeout(land, cover);
+  let cover: Animation | undefined;
+  try {
+    const ms = isTop ? 260 : 180;
+    const animate = jumpShutter && !reducedMotion.matches && typeof jumpShutter.animate === "function";
+    if (animate) jumpShutter.style.backgroundColor = getComputedStyle(jumpShutter).backgroundColor;
+    root.classList.add("is-jumping");
+    if (animate) {
+      cover = jumpShutter.animate([{ transform: "scaleY(0)" }, { transform: "scaleY(1)" }],
+        { duration: ms, fill: "forwards", easing: "cubic-bezier(.55,.05,.68,.19)" });
+      await cover.finished;
+    }
+    land();
+    if (animate) {
+      const reveal = jumpShutter.animate([{ transform: "scaleY(1)" }, { transform: "scaleY(0)" }],
+        { duration: ms, easing: "cubic-bezier(.16,1,.3,1)" });
+      cover?.cancel();
+      cover = reveal;
+      await reveal.finished;
+    }
+  } finally {
+    cover?.cancel();
+    jumpShutter?.style.removeProperty("background-color");
+    root.classList.remove("is-jumping");
+    jumping = false;
+  }
 }
 
 document.querySelectorAll<HTMLAnchorElement>('.masthead__nav a[href^="#"]').forEach((a) => {
@@ -216,38 +233,9 @@ if (location.hash) {
 }
 
 const topLink = document.querySelector<HTMLAnchorElement>(".colophon__top");
-const topShutter = document.querySelector<HTMLElement>(".top-shutter");
-let returning = false;
-topLink?.addEventListener("click", async (event) => {
+topLink?.addEventListener("click", (event) => {
   if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
   event.preventDefault();
-  if (returning) return;
-  const land = () => {
-    const move = () => {
-      window.scrollTo({ top: 0, behavior: "instant" });
-      document.dispatchEvent(new CustomEvent("jump:landed", { detail: { y: 0 } }));
-    };
-    move();
-    const heading = document.querySelector<HTMLElement>(".hero h1");
-    heading?.setAttribute("tabindex", "-1");
-    heading?.focus({ preventScroll: true });
-    move();
-  };
-  if (!topShutter || reducedMotion.matches || !topShutter.animate) { land(); return; }
-  returning = true;
-  const cover = topShutter.animate([{ transform: "scaleY(0)" }, { transform: "scaleY(1)" }], {
-    duration: 260, fill: "forwards", easing: "cubic-bezier(.55,.05,.68,.19)",
-  });
-  try {
-    await cover.finished;
-    land();
-    cover.cancel();
-    const reveal = topShutter.animate([{ transform: "scaleY(1)" }, { transform: "scaleY(0)" }], {
-      duration: 260, easing: "cubic-bezier(.16,1,.3,1)",
-    });
-    await reveal.finished;
-  } finally {
-    cover.cancel();
-    returning = false;
-  }
+  const hero = document.querySelector<HTMLElement>(".hero");
+  if (hero) void jumpTo(hero, true);
 });

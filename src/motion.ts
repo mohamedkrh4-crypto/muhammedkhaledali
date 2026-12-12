@@ -6,6 +6,19 @@ gsap.registerPlugin(ScrollTrigger);
 
 let lenis: Lenis | null = null;
 let started = false;
+let pinnedDeck: ScrollTrigger | undefined;
+const deckWipes = new Set<gsap.core.Timeline>();
+
+export function landJump(y: number) {
+  for (const wipe of deckWipes) wipe.kill();
+  deckWipes.clear();
+  if (lenis) lenis.scrollTo(y, { immediate: true });
+  else window.scrollTo({ top: y, behavior: "instant" });
+  ScrollTrigger.update();
+  // Flush the pinned animation's catch-up before revealing the destination.
+  pinnedDeck?.getTween()?.progress(1);
+  gsap.set(".wipe", { scaleY: 0 });
+}
 
 export function initMotion() {
   if (started) return;
@@ -73,30 +86,6 @@ export function initMotion() {
     });
   });
 
-  /* A jump is carried by the sheet: it drops, holds while the page changes underneath,
-     and lifts. Nothing is scrolled through, so the address bar never grows a fragment and
-     the animation is the only cue that a section changed. */
-  document.addEventListener("jump:sheet", (event) => {
-    const cover = (event as CustomEvent<{ cover: number }>).detail.cover;
-    const wipe = document.querySelector<HTMLElement>(".wipe");
-    if (!wipe || !cover) return;
-    const seconds = cover / 1000;
-    wipe.classList.add("is-jump");
-    gsap
-      .timeline({ onComplete: () => wipe.classList.remove("is-jump") })
-      .to(wipe, { scaleY: 1, duration: seconds, ease: "power2.in" })
-      .to(wipe, { scaleY: 0, duration: seconds, ease: "power2.out" }, "+=0.09");
-  });
-
-  // The page was moved under the sheet, so the smooth scroller is told where it now is
-  // rather than being left to animate back to where it thought it was.
-  document.addEventListener("jump:landed", (event) => {
-    const y = (event as CustomEvent<{ y: number }>).detail.y;
-    if (lenis) lenis.scrollTo(y, { immediate: true });
-    else window.scrollTo(0, y);
-    ScrollTrigger.update();
-  });
-
   document.querySelectorAll<HTMLAnchorElement>('.rail a[href^="#"]').forEach((a) => {
     a.addEventListener("click", (event) => {
       const target = document.querySelector<HTMLElement>(a.getAttribute("href") ?? "");
@@ -119,7 +108,7 @@ export function initMotion() {
   // bring an off-screen focused element into view at once.
   document.addEventListener("focusin", (event) => {
     const el = event.target as HTMLElement | null;
-    if (!el || !lenis) return;
+    if (!el || !lenis || document.documentElement.classList.contains("is-jumping")) return;
     const box = el.getBoundingClientRect();
     if (box.top < 0 || box.bottom > window.innerHeight) {
       lenis.scrollTo(el, { immediate: true, offset: -window.innerHeight * 0.3 });
@@ -139,12 +128,22 @@ function setupScrollDeck(cards: HTMLElement[]) {
 
   const flip = () => {
     const wipe = document.querySelector<HTMLElement>(".wipe");
-    if (!wipe) return;
-    gsap
-      .timeline()
+    if (!wipe || document.documentElement.classList.contains("is-jumping")) return;
+    const transition = gsap.timeline({ onComplete: () => { deckWipes.delete(transition); } });
+    deckWipes.add(transition);
+    transition
       .to(wipe, { scaleY: 1, duration: 0.4, ease: "power2.inOut" })
       .call(() => document.dispatchEvent(new CustomEvent("pin:theme")))
       .to(wipe, { scaleY: 0, duration: 0.4, ease: "power2.inOut" });
+  };
+
+  const flipOnceOnScroll = (card: HTMLElement, start: string) => {
+    let played = false;
+    ScrollTrigger.create({ trigger: card, start, onEnter: () => {
+      if (played || document.documentElement.classList.contains("is-jumping")) return;
+      played = true;
+      flip();
+    } });
   };
 
   cards.slice(1).forEach((card, i) => {
@@ -166,13 +165,13 @@ function setupScrollDeck(cards: HTMLElement[]) {
       ease: "power2.out",
       scrollTrigger: { trigger: card, start: "top 92%", once: true },
     });
-    ScrollTrigger.create({ trigger: card, start: "top 62%", once: true, onEnter: flip });
+    flipOnceOnScroll(card, "top 62%");
   });
 
   // One last turn as the deck leaves, so the rest of the page keeps the tone it was
   // written for, the same way the pin ends on its opening tone.
   const last = cards[cards.length - 1];
-  ScrollTrigger.create({ trigger: last, start: "bottom 45%", once: true, onEnter: flip });
+  flipOnceOnScroll(last, "bottom 45%");
 }
 
 function setupPinnedCraft(cards: HTMLElement[]) {
@@ -205,6 +204,8 @@ function setupPinnedCraft(cards: HTMLElement[]) {
       },
     },
   });
+
+  pinnedDeck = timeline.scrollTrigger;
 
   // The tone turns with every card: the sheet rises, the theme flips while the sheet
   // is the only thing on screen, and the sheet falls away onto the new tone. Each flip
@@ -258,6 +259,8 @@ function setupPinnedCraft(cards: HTMLElement[]) {
 export function stopMotion() {
   if (!started) return;
   ScrollTrigger.getAll().forEach((t) => t.kill());
+  pinnedDeck = undefined;
+  deckWipes.clear();
   lenis?.destroy();
   lenis = null;
   document.documentElement.classList.remove("is-pinned");
