@@ -941,3 +941,51 @@
     }
   }
 }
+
+@layer layout {
+  /* Pinned mode: the section holds still and the cards do the moving.
+     The class is only added by the motion module on a wide screen with motion allowed. */
+  .is-pinned .craft {
+    display: flex;
+    flex-direction: column;
+    height: 100svh;
+    padding-block: 0;
+    overflow: hidden;
+  }
+
+  .is-pinned .craft .section-head {
+    padding-block: clamp(1rem, 2.5vw, 2rem);
+  }
+
+  .is-pinned .craft .work__body {
+    flex: 1;
+    min-height: 0;
+    padding-block: 0 1.5rem;
+  }
+
+  .is-pinned .stack {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    height: 100%;
+  }
+
+  .is-pinned .stack > li {
+    grid-area: 1 / 1;
+    align-self: center;
+    height: min(100%, 34rem);
+    min-height: 0;
+  }
+
+  .is-pinned .card {
+    position: static;
+    height: 100%;
+    align-content: center;
+    max-height: 100%;
+    overflow: hidden;
+    will-change: transform, opacity;
+  }
+
+  .is-pinned .rail {
+    align-self: center;
+  }
+}

@@ -23,6 +23,11 @@ export function initMotion() {
   });
 
   const cards = gsap.utils.toArray<HTMLElement>(".stack > li > .card");
+  const wide = window.matchMedia("(min-width: 60rem)");
+  const pinned = wide.matches;
+
+  if (pinned) setupPinnedCraft(cards);
+
 
   cards.forEach((card, index) => {
     const bits = card.querySelectorAll<HTMLElement>(".card__main > *");
@@ -97,11 +102,60 @@ export function initMotion() {
   ScrollTrigger.refresh();
 }
 
+function setupPinnedCraft(cards: HTMLElement[]) {
+  const craft = document.querySelector<HTMLElement>(".craft");
+  const rail = document.querySelectorAll<HTMLAnchorElement>(".rail a");
+  if (!craft || cards.length === 0) return;
+
+  document.documentElement.classList.add("is-pinned");
+
+  const setActive = (index: number) => {
+    rail.forEach((a, i) => {
+      if (i === index) a.setAttribute("aria-current", "true");
+      else a.removeAttribute("aria-current");
+    });
+  };
+
+  const timeline = gsap.timeline({
+    defaults: { ease: "power2.out" },
+    scrollTrigger: {
+      trigger: craft,
+      start: "top top",
+      end: () => `+=${window.innerHeight * (cards.length * 0.9)}`,
+      pin: true,
+      pinSpacing: true,
+      scrub: 0.6,
+      anticipatePin: 1,
+      invalidateOnRefresh: true,
+      onUpdate: (self) => {
+        setActive(Math.min(cards.length - 1, Math.round(self.progress * (cards.length - 1))));
+      },
+    },
+  });
+
+  // The first card is already in place when the section arrives; the other three deal in.
+  gsap.set(cards[0], { xPercent: 0, rotate: 0, opacity: 1 });
+
+  cards.slice(1).forEach((card, i) => {
+    const fromLeft = i % 2 === 0;
+
+    gsap.set(card, { xPercent: fromLeft ? -108 : 108, rotate: fromLeft ? -6 : 6, opacity: 0 });
+
+    timeline.to(card, { xPercent: 0, rotate: 0, opacity: 1, duration: 1 }, i);
+  });
+
+  timeline.to({}, { duration: 0.6 });
+
+  setActive(0);
+}
+
 export function stopMotion() {
   if (!started) return;
   ScrollTrigger.getAll().forEach((t) => t.kill());
   lenis?.destroy();
   lenis = null;
+  document.documentElement.classList.remove("is-pinned");
+  gsap.set(".stack > li > .card", { clearProps: "transform,opacity" });
   gsap.globalTimeline.clear();
   started = false;
 }

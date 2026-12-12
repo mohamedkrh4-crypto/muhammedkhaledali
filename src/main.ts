@@ -109,6 +109,13 @@ window.addEventListener("load", () => {
   });
 });
 
+// Crossing the pinned-section breakpoint changes how the cards work, so the motion
+// module is rebuilt rather than patched.
+window.matchMedia("(min-width: 60rem)").addEventListener("change", async () => {
+  motion?.stopMotion();
+  await loadMotion();
+});
+
 reducedMotion.addEventListener("change", async () => {
   if (reducedMotion.matches) {
     motion?.stopMotion();
