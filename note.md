@@ -17,7 +17,8 @@ An item leaves this file only when it is done and live. Live site: https://muham
 | 11 | Work section removed entirely, confirmed twice (12 Dec 13:11) | done |
 | 12 | Name in his own casing: muhammed khaled ali, lowercase, everywhere | done, including title, meta and OG card |
 | 13 | Email muhammed.khaled.kh@gmail.com on the page | done |
-| 14 | Phone 01094606019 on the page, he approved it being public | done, tel link |
+| 14 | Phone 01094606019 on the page, he approved it being public | done |
+| 19 | The number opens a WhatsApp chat, not a phone call, labelled so a visitor knows it is WhatsApp (12 Dec 13:48) | done: labelled Email / WhatsApp rows, wa.me/20109406019 in a new tab, number still shown as 01094606019, commit a6c46db, live |
 | 15 | GitHub profile not linked | done: not linked |
 | 16 | Free pages.dev subdomain | done: muhammedkhaledali.pages.dev |
 | 17 | Use every applicable skill, not a subset (12 Dec 13:16) | done: impeccable detector, modern-web-guidance scan, axe, Lighthouse, 390/768/1440 renders, 200% zoom, contrast both themes |
