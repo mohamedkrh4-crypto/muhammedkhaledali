@@ -1,0 +1,41 @@
+import { chromium } from "playwright";
+const browser = await chromium.launch();
+const out = {};
+// 1440 dark still + motion
+let ctx = await browser.newContext({ viewport: { width: 1440, height: 900 }, deviceScaleFactor: 2, colorScheme: "dark", recordVideo: { dir: "/tmp/vid-glyph", size: { width: 900, height: 760 } } });
+let page = await ctx.newPage();
+await page.goto("http://localhost:4206/", { waitUntil: "networkidle" });
+await page.evaluate(() => { document.documentElement.dataset.theme = "dark"; });
+await page.waitForTimeout(900);
+await page.evaluate(() => document.querySelector(".hero__portrait")?.scrollIntoView({ block: "center" }));
+await page.waitForTimeout(1500);
+const b = await (await page.$(".hero__portrait-plate")).boundingBox();
+await page.screenshot({ path: "/downloads/g-1440-dark.png", clip: b });
+await page.screenshot({ path: "/downloads/g-1440-page.png" });
+const hb = await (await page.$(".hero__portrait")).boundingBox();
+await page.mouse.move(hb.x + hb.width / 2, hb.y + hb.height / 2);
+await page.waitForTimeout(1600);
+await page.screenshot({ path: "/downloads/g-1440-hover.png", clip: hb });
+await page.mouse.move(3, 3);
+await page.waitForTimeout(900);
+// pale state
+await page.evaluate(() => { document.documentElement.dataset.theme = "light"; });
+await page.waitForTimeout(1200);
+await page.screenshot({ path: "/downloads/g-1440-pale.png", clip: b });
+await ctx.close();
+// 390 dark still + tap
+ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true, deviceScaleFactor: 2, colorScheme: "dark" });
+page = await ctx.newPage();
+await page.goto("http://localhost:4206/", { waitUntil: "networkidle" });
+await page.evaluate(() => document.documentElement.dataset.theme = "dark");
+await page.evaluate(() => document.querySelector(".hero__portrait")?.scrollIntoView({ block: "center" }));
+await page.waitForTimeout(1400);
+const mb = await (await page.$(".hero__portrait-plate")).boundingBox();
+await page.screenshot({ path: "/downloads/g-390-dark.png", clip: mb });
+await (await page.$(".hero__portrait-plate")).tap();
+await page.waitForTimeout(900);
+await page.screenshot({ path: "/downloads/g-390-tap.png", clip: mb });
+out.ok = true;
+await ctx.close();
+await browser.close();
+console.log(JSON.stringify(out));

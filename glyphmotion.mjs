@@ -1,0 +1,14 @@
+import { chromium } from "playwright";
+const browser = await chromium.launch();
+const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true, colorScheme: "dark", recordVideo: { dir: "/tmp/vid-glyph390", size: { width: 390, height: 844 } } });
+const page = await ctx.newPage();
+await page.goto("http://localhost:4206/", { waitUntil: "networkidle" });
+await page.evaluate(() => { document.documentElement.dataset.theme = "dark"; });
+await page.evaluate(() => document.querySelector(".hero__portrait")?.scrollIntoView({ block: "center" }));
+await page.waitForTimeout(3200);
+await (await page.$(".hero__portrait-plate")).tap();
+await page.waitForTimeout(1600);
+await (await page.$(".hero__portrait-plate")).tap();
+await page.waitForTimeout(1400);
+await ctx.close();
+await browser.close();
