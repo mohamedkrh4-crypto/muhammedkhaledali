@@ -48,13 +48,14 @@
     --ink: #17181a;
     --ink-soft: #464940;
     --ink-faint: #63675a;
-    --rule: #cfd2c6;
-    --rule-strong: #b2b6a6;
+    --rule: color-mix(in oklab, var(--ink) 11%, transparent);
+    --rule-strong: color-mix(in oklab, var(--ink) 20%, transparent);
     --accent: #7a1f2b;
     --accent-contrast: #fdf7f4;
 
     --font-display: "Archivo Variable", "Helvetica Neue", Arial, sans-serif;
     --font-mono: "IBM Plex Mono", ui-monospace, "SFMono-Regular", Menlo, monospace;
+    --font-serif: "Fraunces Variable", "Iowan Old Style", Georgia, serif;
 
     --step--1: clamp(0.78rem, 0.76rem + 0.1vw, 0.84rem);
     --step-0: clamp(1rem, 0.97rem + 0.18vw, 1.08rem);
@@ -78,8 +79,8 @@
     --ink: #eae6dc;
     --ink-soft: #a8a294;
     --ink-faint: #8b8678;
-    --rule: #2d2b26;
-    --rule-strong: #45423a;
+    --rule: color-mix(in oklab, var(--ink) 12%, transparent);
+    --rule-strong: color-mix(in oklab, var(--ink) 22%, transparent);
     --accent: #e58a93;
     --accent-contrast: #1a1917;
   }
@@ -113,8 +114,8 @@
   }
 
   ::selection {
-    background: var(--accent);
-    color: var(--accent-contrast);
+    background: var(--ink);
+    color: var(--paper);
   }
 
   a {
@@ -181,7 +182,7 @@
   .progress__bar {
     display: block;
     height: 100%;
-    background: var(--accent);
+    background: var(--ink);
     transform: scaleX(0);
     transform-origin: 0 50%;
   }
@@ -302,8 +303,8 @@
   }
 
   .theme[aria-pressed="true"] .theme__dot {
-    background: var(--accent);
-    border-color: var(--accent);
+    background: var(--ink);
+    border-color: var(--ink);
   }
 
   .hero {
@@ -513,7 +514,7 @@
   }
 
   .contact__links a {
-    border-bottom: 1px solid var(--accent);
+    border-bottom: 1px solid var(--ink);
     padding-block-end: 0.15rem;
   }
 
@@ -597,7 +598,7 @@
     font-family: var(--font-mono);
     font-size: var(--step--1);
     color: var(--ink);
-    border-bottom: 1px solid var(--accent);
+    border-bottom: 1px solid var(--ink);
     padding-block-end: 0.1rem;
     word-break: break-all;
   }
@@ -657,7 +658,7 @@
 
   .rail a[aria-current="true"] {
     color: var(--ink);
-    border-inline-start-color: var(--accent);
+    border-inline-start-color: var(--ink);
   }
 
   @media (min-width: 48rem) {
@@ -738,7 +739,7 @@
     font-variation-settings: "wdth" 116;
     line-height: 0.8;
     letter-spacing: -0.04em;
-    color: var(--accent);
+    color: var(--ink);
   }
 
   .scale {
@@ -821,8 +822,8 @@
   }
 
   .switch[aria-pressed="true"] .switch__track {
-    border-color: var(--accent);
-    background: color-mix(in oklab, var(--accent) 12%, var(--paper));
+    border-color: var(--ink);
+    background: color-mix(in oklab, var(--ink) 12%, var(--paper));
   }
 
   .switch[aria-pressed="true"] .switch__thumb {
@@ -859,7 +860,7 @@
   }
 
   .dots li:nth-child(2n) {
-    background: var(--accent);
+    background: var(--ink-soft);
   }
 
   @media (min-width: 48rem) {
@@ -1150,5 +1151,50 @@
     .cursor__ring {
       display: none;
     }
+  }
+}
+
+@layer components {
+  /* The display voice: a serif for the name and the section headings, nothing else. */
+  h1,
+  h2 {
+    font-family: var(--font-serif);
+    font-weight: 500;
+    letter-spacing: -0.012em;
+  }
+
+  .hero__name {
+    font-family: var(--font-serif);
+    font-weight: 400;
+    letter-spacing: -0.022em;
+  }
+
+  /* Micro-labels: tight, uppercase, the size of a caption. */
+  .hero__meta dt,
+  .rules dt,
+  .contact__label,
+  .card__facts dt {
+    font-family: var(--font-mono);
+    font-size: var(--step--1);
+    text-transform: uppercase;
+    letter-spacing: 0.11em;
+    color: var(--ink-faint);
+  }
+
+  /* Outbound links say so, with the arrow doing the work instead of a sentence. */
+  .contact__links a[target="_blank"]::after {
+    content: "\2197";
+    display: inline-block;
+    margin-inline-start: 0.3em;
+    color: var(--accent);
+    font-size: 0.85em;
+    line-height: 1;
+    transform: translateY(-0.08em);
+  }
+
+  /* One call to action on the page, and it is the one that starts a conversation. */
+  .contact__links a[href^="mailto:"] {
+    color: var(--accent);
+    border-bottom-color: var(--accent);
   }
 }
