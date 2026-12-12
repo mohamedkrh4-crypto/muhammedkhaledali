@@ -4,6 +4,7 @@ import "@fontsource/ibm-plex-mono/400.css";
 import "@fontsource/ibm-plex-mono/500.css";
 import "./styles.css";
 import { initCursor, stopCursor } from "./cursor";
+import { buildStrip, initStrip, stopStrip } from "./strip";
 
 const root = document.documentElement;
 const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
@@ -133,9 +134,14 @@ gridButton?.addEventListener("click", () => {
 
 let motion: typeof import("./motion") | null = null;
 
+// The strip's markup comes from the data file, so it exists whether or not motion runs.
+buildStrip();
+
 async function loadMotion() {
   if (reducedMotion.matches) return;
   motion ??= await import("./motion");
+  if (reducedMotion.matches) return;
+  initStrip();
   motion.initMotion();
 }
 
@@ -149,12 +155,20 @@ window.addEventListener("load", () => {
 // Crossing the pinned-section breakpoint changes how the cards work, so the motion
 // module is rebuilt rather than patched.
 window.matchMedia("(min-width: 60rem)").addEventListener("change", async () => {
+  stopStrip();
+  motion?.stopMotion();
+  await loadMotion();
+});
+
+window.matchMedia("(min-width: 900px) and (min-height: 660px)").addEventListener("change", async () => {
+  stopStrip();
   motion?.stopMotion();
   await loadMotion();
 });
 
 reducedMotion.addEventListener("change", async () => {
   if (reducedMotion.matches) {
+    stopStrip();
     motion?.stopMotion();
     stopCursor();
     return;

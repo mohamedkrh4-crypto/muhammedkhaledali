@@ -1265,7 +1265,7 @@
 
   /* Live: the head stays on screen with the pictures, so the sentence that says what
      these are never leaves while a visitor is looking at one. */
-  .is-live .studies {
+  .studies.is-live {
     padding-block-end: 0;
   }
 
@@ -1291,7 +1291,7 @@
   }
 
   .is-live .study {
-    width: clamp(15rem, 26vw, 23rem);
+    width: min(clamp(15rem, 26vw, 23rem), 43vh);
   }
 
   @media (max-width: 899px) {
