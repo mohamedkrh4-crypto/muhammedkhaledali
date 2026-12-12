@@ -9,6 +9,25 @@
       content="muhammed khaled ali builds websites end to end: markup, styling, motion and deploy. This page is the sample, and every decision on it is written down."
     />
     <meta name="color-scheme" content="light dark" />
+    <!-- The theme is chosen before the first paint. Without this the document paints in the
+         paper theme and then flips when the module runs, so a visitor whose system is dark
+         sees a light flash first. Inline and blocking on purpose: it must run during parse,
+         ahead of the stylesheet and the deferred module. -->
+    <script>
+      (function () {
+        var root = document.documentElement;
+        var stored = null;
+        try {
+          stored = localStorage.getItem("theme");
+        } catch (e) {}
+        var dark =
+          stored === "dark" || stored === "light"
+            ? stored === "dark"
+            : window.matchMedia("(prefers-color-scheme: dark)").matches;
+        root.dataset.theme = dark ? "dark" : "light";
+        root.style.colorScheme = dark ? "dark" : "light";
+      })();
+    </script>
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <link rel="canonical" href="https://muhammedkhaledali.pages.dev/" />
     <meta property="og:type" content="website" />
