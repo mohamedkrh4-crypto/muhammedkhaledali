@@ -1028,8 +1028,18 @@
   .hero__portrait {
     grid-column: 8 / -1;
     align-self: start;
+    justify-self: end;
+    /* Short windows get a shorter plate, never a stretched one: the cap is on the width
+       because the aspect is held, the height follows from it, and the 12rem leaves room
+       for the caption so the figure arrives whole. */
+    max-width: min(100%, calc((100svh - 12rem) * 0.8));
   }
 
+  /* Both filter blocks are zero-sized SVG that only carries <defs>. Left in flow, the
+     stroke one takes the portrait's grid cell in row one and pushes the figure down to
+     row two, which is what made the hero 1415px tall with an empty column beside the
+     plate. They must not take a cell at all. */
+  .hero-stroke-defs,
   .press-proof-defs { position: absolute; }
 
   /* The plate holds two copies of the same portrait: the ink at rest, and a warm copy
