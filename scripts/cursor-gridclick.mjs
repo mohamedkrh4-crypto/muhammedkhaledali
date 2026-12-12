@@ -1,0 +1,33 @@
+import { chromium } from "playwright";
+const b = await chromium.launch();
+const p = await b.newPage({ viewport: { width: 1440, height: 900 } });
+await p.goto("http://localhost:4173/", { waitUntil: "networkidle" });
+await p.waitForTimeout(2000);
+const start = await p.evaluate(() => Math.round(document.querySelector(".craft").getBoundingClientRect().top + window.scrollY));
+await p.evaluate((y) => window.scrollTo(0, y), start + 1600);
+await p.waitForTimeout(1200);
+const box = await p.evaluate(() => {
+  const el = document.getElementById("grid-toggle");
+  const r = el.getBoundingClientRect();
+  const cx = Math.round(r.left + r.width / 2), cy = Math.round(r.top + r.height / 2);
+  const hit = document.elementFromPoint(cx, cy);
+  return { cx, cy, hitTag: hit?.tagName, hitInButton: !!hit?.closest?.("#grid-toggle"), card: hit?.closest?.(".card")?.querySelector(".card__title")?.textContent };
+});
+await p.mouse.move(box.cx, box.cy, { steps: 10 });
+await p.waitForTimeout(450);
+const cls = await p.evaluate(() => [...document.documentElement.classList].filter((c) => c.startsWith("cursor--")).join(" "));
+await p.screenshot({ path: "/downloads/cursor-grid.png", clip: { x: Math.max(0, box.cx - 80), y: Math.max(0, box.cy - 80), width: 160, height: 160 } });
+await p.mouse.click(box.cx, box.cy);
+await p.waitForTimeout(500);
+const after = await p.evaluate(() => ({ grid: document.documentElement.dataset.grid ?? null, label: document.querySelector("#grid-toggle .switch__label")?.textContent }));
+await p.evaluate((y) => window.scrollTo(0, y), start + 3400);
+await p.waitForTimeout(1000);
+const endHit = await p.evaluate(() => {
+  const el = document.getElementById("grid-toggle");
+  const r = el.getBoundingClientRect();
+  const cx = Math.round(r.left + r.width / 2), cy = Math.round(r.top + r.height / 2);
+  const hit = document.elementFromPoint(cx, cy);
+  return { inView: r.top > 0 && r.bottom < innerHeight, coveredBy: hit?.closest?.(".card")?.querySelector(".card__title")?.textContent ?? hit?.tagName };
+});
+console.log(JSON.stringify({ box, cls, after, endHit }, null, 1));
+await b.close();

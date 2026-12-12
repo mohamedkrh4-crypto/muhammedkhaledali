@@ -2,6 +2,7 @@ import "@fontsource-variable/archivo/wdth.css";
 import "@fontsource/ibm-plex-mono/400.css";
 import "@fontsource/ibm-plex-mono/500.css";
 import "./styles.css";
+import { initCursor, stopCursor } from "./cursor";
 
 const root = document.documentElement;
 const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
@@ -106,6 +107,7 @@ async function loadMotion() {
 window.addEventListener("load", () => {
   requestAnimationFrame(() => {
     void loadMotion();
+    initCursor();
   });
 });
 
@@ -119,7 +121,9 @@ window.matchMedia("(min-width: 60rem)").addEventListener("change", async () => {
 reducedMotion.addEventListener("change", async () => {
   if (reducedMotion.matches) {
     motion?.stopMotion();
+    stopCursor();
     return;
   }
   await loadMotion();
+  initCursor();
 });
