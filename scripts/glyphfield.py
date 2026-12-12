@@ -28,8 +28,8 @@ import cv2
 from PIL import Image, ImageDraw, ImageFont
 from scipy import ndimage
 
-FIELD_SRC = "/tmp/field3.png"        # from /downloads/n_field-25929d65.png, 1200x1600
-REVEAL_SRC = "/tmp/reveal3.png"      # from /downloads/n_reveal-0a5c8f95.png, same crop
+FIELD_SRC = "/tmp/field4.png"        # from /downloads/n_field-3f4c4a04.png, 1200x1600
+REVEAL_SRC = "/tmp/reveal4.png"      # from /downloads/n_reveal-a5bcea7b.png, same crop
 
 STEP = 8                      # 150 marks across a 1200px plate
 RAMP = ".,:;ilrtfxnzuoeamwBRMW@"
