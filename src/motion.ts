@@ -46,7 +46,7 @@ export function initMotion() {
     const bits = card.querySelectorAll<HTMLElement>(".card__main > *");
 
     // The reference's enter values: power2.out, 0.34, stagger 0.03.
-    gsap.from(bits, {
+    if (pinned && index === 0) gsap.from(bits, {
       y: 26,
       autoAlpha: 0,
       duration: 0.34,
@@ -149,22 +149,14 @@ function setupScrollDeck(cards: HTMLElement[]) {
   cards.slice(1).forEach((card, i) => {
     const fromLeft = i % 2 === 0;
     gsap.from(card, {
-      xPercent: fromLeft ? -8 : 8,
-      rotate: fromLeft ? -1.1 : 1.1,
+      xPercent: fromLeft ? -3 : 3,
+      rotate: fromLeft ? -0.5 : 0.5,
+      opacity: 0,
       duration: 0.6,
       ease: "power2.out",
-      scrollTrigger: { trigger: card, start: "top 92%", once: true },
+      scrollTrigger: { trigger: card, start: "top 87%", once: true },
     });
-    // The surface stays opaque; only what is written on it climbs in, and not until the
-    // card is wholly on screen.
-    gsap.from(card.querySelectorAll(".card__main, .card__facts"), {
-      opacity: 0,
-      duration: 0.5,
-      delay: 0.6,
-      stagger: 0.08,
-      ease: "power2.out",
-      scrollTrigger: { trigger: card, start: "top 92%", once: true },
-    });
+
     flipOnceOnScroll(card, "top 62%");
   });
 
@@ -230,21 +222,16 @@ function setupPinnedCraft(cards: HTMLElement[]) {
   cards.slice(1).forEach((card, i) => {
     const fromLeft = i % 2 === 0;
 
-    // Keep future cards out of the stack until their deal starts. The slab itself
-    // is always opaque. Only the writing fades, after all lateral travel ends.
-    const written = card.querySelectorAll<HTMLElement>(".card__main, .card__facts");
-    gsap.set(card, { xPercent: fromLeft ? -132 : 132, rotate: fromLeft ? -6 : 6, visibility: "hidden" });
-    gsap.set(written, { opacity: 0 });
+    const previous = cards[i];
+    gsap.set(card, { xPercent: fromLeft ? -4.5 : 4.5, scale: 0.93, rotate: fromLeft ? -1.75 : 1.75, opacity: 0, visibility: "hidden" });
 
     at = flip(at) + AIR;
-    const previousWriting = cards[i].querySelectorAll<HTMLElement>(".card__main, .card__facts");
-    // The previous card loses its writing before the next slab crosses it.
-    timeline.to(previousWriting, { opacity: 0, duration: 0.14 }, at - 0.14);
+    // The old card clears first; the next keeps its words on the same opacity
+    // curve as its paper. The entry stays inside the reading area.
     timeline.set(card, { visibility: "visible" }, at);
-    timeline.to(card, { xPercent: 0, rotate: 0, duration: 1 }, at);
-    timeline.to(written, { opacity: 1, duration: 0.26 }, at + 1);
-    // the card underneath settles back a touch, so the deck reads as stacked
-    timeline.to(cards[i], { scale: 0.965, y: -10, duration: 1 }, at);
+    timeline.to(card, { xPercent: 0, scale: 1, rotate: 0, duration: 0.84 }, at + 0.17);
+    timeline.to(previous, { opacity: 0, scale: 0.965, y: -10, duration: 0.17 }, at);
+    timeline.to(card, { opacity: 1, duration: 0.25, ease: "power2.out" }, at + 0.17);
     at += 1 + AIR;
   });
 
