@@ -16,7 +16,9 @@ export function initStrip() {
   if (!section || !pin || !inner || !viewport || !track) return;
 
   const cards = Array.from(track.children) as HTMLElement[];
+  const captions = cards.map((card) => card.querySelector<HTMLElement>(".strip__caption"));
   const reduce = matchMedia("(prefers-reduced-motion: reduce)");
+  const wide = matchMedia("(min-width: 48rem)");
   const supported = CSS.supports("position", "sticky") && CSS.supports("height", "100svh");
   let travel = 0;
   let frame = 0;
@@ -39,7 +41,24 @@ export function initStrip() {
     });
   }
 
+  /* The name is one line at every width, so its size is measured rather than trusted to a
+     clamp: if the letters are wider than the box they sit in, the type comes down until
+     they are not. A rotation in the wave adds a pixel or two, so it stops just short. */
+  const fitName = () => {
+    if (!name) return;
+    name.style.fontSize = "";
+    const avail = name.clientWidth;
+    const used = name.scrollWidth;
+    /* Six percent of slack, so the line ends with air round it instead of touching the
+       gutter, which is what made a fitted name look cut at the edge. */
+    if (avail > 0 && used > avail * 0.94) {
+      const size = parseFloat(getComputedStyle(name).fontSize);
+      name.style.fontSize = `${Math.floor(size * (avail / used) * 0.94 * 100) / 100}px`;
+    }
+  };
+
   const measure = () => {
+    fitName();
     travel = Math.max(0, Math.round(track.scrollWidth - viewport.clientWidth));
     pin.style.height = `${Math.round(inner.getBoundingClientRect().height + travel)}px`;
   };
@@ -49,12 +68,26 @@ export function initStrip() {
   const place = (progress: number) => {
     const half = viewport.clientWidth / 2;
     track.style.transform = `translate3d(${-Math.round(progress * travel)}px, 0, 0)`;
-    for (const card of cards) {
+    cards.forEach((card, index) => {
       const centre = card.offsetLeft + card.offsetWidth / 2 - progress * travel;
       const t = Math.max(-1, Math.min(1, (centre - half) / half));
       const lift = -Math.pow(Math.abs(t), 1.7) * ARC_LIFT;
       card.style.transform = `translate3d(0, ${lift.toFixed(2)}px, 0) rotate(${(t * ARC_TILT).toFixed(2)}deg)`;
-    }
+
+      /* Where two cards can be whole on the screen at once, a caption only shows while it
+         is whole too, so no line of text is ever cut through its letters. On a phone one
+         card fills the width, so the caption stays and leaves through the edge fade
+         instead of vanishing for most of the travel. */
+      const caption = captions[index];
+      if (!caption) return;
+      if (!wide.matches) {
+        caption.style.opacity = "";
+        return;
+      }
+      const box = caption.getBoundingClientRect();
+      const whole = box.left >= -1 && box.right <= viewport.clientWidth + 1;
+      caption.style.opacity = whole ? "1" : "0";
+    });
   };
 
   const render = () => {
@@ -127,5 +160,8 @@ export function initStrip() {
       measure();
       render();
     }
+  });
+  document.fonts?.ready.then(() => {
+    if (section.dataset.pin === "on") measure();
   });
 }

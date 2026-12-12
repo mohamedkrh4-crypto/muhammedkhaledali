@@ -1566,6 +1566,7 @@ html.is-menu-open body { overflow: hidden; }
     display: grid;
     gap: 0.4rem;
     margin-block-start: 0.9rem;
+    transition: opacity 180ms linear;
   }
 
   .strip__label {
@@ -1591,10 +1592,16 @@ html.is-menu-open body { overflow: hidden; }
     overflow: clip;
   }
 
+  /* In the hold the row leaves through a fade on both sides, and the row itself starts
+     clear of that fade, so a caption is never sliced by the edge of the screen. */
   .strip[data-pin="on"] .strip__viewport {
     overflow: hidden;
-    mask-image: none;
-    -webkit-mask-image: none;
+    mask-image: linear-gradient(to right, transparent 0, #000 4.5rem, #000 calc(100% - 4.5rem), transparent);
+    -webkit-mask-image: linear-gradient(to right, transparent 0, #000 4.5rem, #000 calc(100% - 4.5rem), transparent);
+  }
+
+  .strip[data-pin="on"] .strip__track {
+    padding-inline: clamp(4.5rem, 6vw, 6rem);
   }
 
   .strip[data-pin="on"] .strip__track {
@@ -1614,6 +1621,17 @@ html.is-menu-open body { overflow: hidden; }
   }
 
   @media (max-width: 40rem) {
+    /* On a phone the row travels too, so both edges fade in the hold; outside it the left
+       edge stays opaque, which is where someone starts reading. */
+    .strip[data-pin="on"] .strip__viewport {
+      -webkit-mask-image: linear-gradient(to right, transparent 0, #000 2rem, #000 calc(100% - 3rem), transparent);
+      mask-image: linear-gradient(to right, transparent 0, #000 2rem, #000 calc(100% - 3rem), transparent);
+    }
+
+    .strip[data-pin="on"] .strip__track {
+      padding-inline: 2.5rem var(--gutter);
+    }
+
     .strip__card {
       width: min(82vw, 22rem);
     }
