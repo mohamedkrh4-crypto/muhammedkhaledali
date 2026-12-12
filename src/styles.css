@@ -1181,8 +1181,8 @@
     color: var(--ink-faint);
   }
 
-  /* Outbound links say so, with the arrow doing the work instead of a sentence. */
-  .contact__links a[target="_blank"]::after {
+  /* Every contact row is treated the same: same ink, same underline, same arrow. */
+  .contact__links a::after {
     content: "\2197";
     display: inline-block;
     margin-inline-start: 0.3em;
@@ -1192,11 +1192,6 @@
     transform: translateY(-0.08em);
   }
 
-  /* One call to action on the page, and it is the one that starts a conversation. */
-  .contact__links a[href^="mailto:"] {
-    color: var(--accent);
-    border-bottom-color: var(--accent);
-  }
 }
 
 @layer motion {

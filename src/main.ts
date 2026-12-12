@@ -47,21 +47,37 @@ themeButton?.addEventListener("click", () => {
 
 const clock = document.getElementById("clock");
 
+const cairoClock = new Intl.DateTimeFormat("en-GB", {
+  timeZone: "Africa/Cairo",
+  hour: "2-digit",
+  minute: "2-digit",
+  hour12: false,
+  timeZoneName: "short",
+});
+
 function tickClock() {
   if (!clock) return;
   const now = new Date();
-  const time = new Intl.DateTimeFormat("en-GB", {
-    timeZone: "Africa/Cairo",
-    hour: "2-digit",
-    minute: "2-digit",
-    hour12: false,
-  }).format(now);
-  clock.textContent = `${time} EET`;
+  const parts = cairoClock.formatToParts(now);
+  const part = (type: string) => parts.find((p) => p.type === type)?.value ?? "";
+  const time = `${part("hour")}:${part("minute")}`;
+  const zone = part("timeZoneName");
+  clock.textContent = zone ? `${time} ${zone}` : time;
   clock.setAttribute("datetime", now.toISOString());
 }
 
-tickClock();
-window.setInterval(tickClock, 30_000);
+// Repaint on the minute boundary itself, so the minute on screen is always the
+// current one, and repaint again whenever the tab comes back into view.
+function scheduleClock() {
+  tickClock();
+  window.setTimeout(scheduleClock, 60_000 - (Date.now() % 60_000) + 50);
+}
+
+scheduleClock();
+document.addEventListener("visibilitychange", () => {
+  if (!document.hidden) tickClock();
+});
+window.addEventListener("focus", tickClock);
 
 function paintValues() {
   const styles = getComputedStyle(root);
