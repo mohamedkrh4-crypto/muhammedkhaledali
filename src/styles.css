@@ -1030,8 +1030,7 @@
     align-self: start;
     justify-self: end;
     /* Short windows get a shorter plate, never a stretched one: the cap is on the width
-       because the aspect is held, the height follows from it, and the 12rem leaves room
-       for the caption so the figure arrives whole. */
+       because the aspect is held, and the height follows from it. */
     max-width: min(100%, calc((100svh - 12rem) * 0.8));
   }
 
@@ -1055,6 +1054,7 @@
 
   .hero__portrait picture {
     display: block;
+    transition: opacity 420ms cubic-bezier(0.22, 1, 0.36, 1);
   }
 
   .hero__portrait-warm {
@@ -1070,7 +1070,7 @@
     display: block;
     width: 100%;
     height: 100%;
-    filter: url(#portrait-red);
+    filter: none;
   }
 
   .hero__portrait img {
@@ -1474,6 +1474,10 @@
   /* The portrait holds the page's ink at rest. A pointer passing over it warms the
      whole plate to the accent red; a touch screen gets the same warmth at half
      strength, because there is no hover to end it. */
+  :root {
+    --portrait-rest: none;
+  }
+
   html[data-portrait-ink] {
     --portrait-rest: none;
   }
@@ -1487,9 +1491,17 @@
   }
 
   @media (hover: hover) and (pointer: fine) {
-    html[data-portrait-ink] .hero__portrait:hover .hero__portrait-warm,
-    html[data-portrait-ink] .hero__portrait:focus-within .hero__portrait-warm {
+    /* The two states trade places rather than stack: the pixelated plate goes out as the
+       clean one comes in, so the mosaic's blockier silhouette never shows round the
+       sharper edge once the fade has finished. */
+    .hero__portrait:hover .hero__portrait-warm,
+    .hero__portrait:focus-within .hero__portrait-warm {
       opacity: 1;
+    }
+
+    .hero__portrait:hover picture,
+    .hero__portrait:focus-within picture {
+      opacity: 0;
     }
   }
 
