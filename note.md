@@ -27,6 +27,11 @@ An item leaves this file only when it is done and live. Live site: https://muham
 | 16 | Free pages.dev subdomain | done: muhammedkhaledali.pages.dev |
 | 17 | Use every applicable skill, not a subset (12 Dec 13:16) | done: impeccable detector, modern-web-guidance scan, axe, Lighthouse, 390/768/1440 renders, 200% zoom, contrast both themes |
 | 18 | Photos: real one first, generated variants allowed | real photo on the page; the generated desk variant is unused and unpublished |
+| 24 | Share preview matched to the tab: front-end dev, no place (12 Dec 16:08) | done: commit 5e20a666, live head agrees in title, og:title and alt, card re-rendered. WhatsApp keeps its own preview cache with no documented expiry, so a changed URL is the only reliable refetch. |
+| 25 | The portrait needs art direction, three treatments to choose from (12 Dec 16:05) | waiting on him: press proof, halftone and reveal on the same crop, screenshots sent, nothing published |
+| 26 | All three contact rows treated the same, accent only in the arrows and craft labels (12 Dec 16:13) | done: commit f622ae2, live, all three rows measured identical in ink, rule and arrow |
+| 27 | Clock keeps real time, and the zone label is not written into the source (12 Dec 16:16) | done: repaints on the minute boundary from the system clock, label from Intl with Africa/Cairo (EET now, EEST in summer), commit f622ae2, live |
+| 28 | The tone turns with every card in the deck, four flips instead of one, sheet covering the screen at each (12 Dec 16:13) | in progress: next run |
 
 ## Open
 - The generated desk portrait (variant B) is approved in principle but has no placement. It would need an About block, and an About block needs his say on whether the page mentions his age and his school year.
