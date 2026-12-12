@@ -362,6 +362,22 @@
             >
           </li>
         </ul>
+        <button class="call-launch" hidden type="button" aria-haspopup="dialog" aria-controls="call-dialog">
+          <span class="call-label"><span aria-hidden="true"></span> Incoming call <small>Open the card</small></span>
+          <span class="call-dial"><img src="/images/hero-800.webp" alt="" loading="lazy" width="66" height="66"><span aria-hidden="true" class="call-badge">☎</span></span>
+        </button>
+        <dialog class="call-dialog" id="call-dialog" aria-labelledby="call-title">
+          <form method="dialog" class="call-close"><button aria-label="Close call card" autofocus>×</button></form>
+          <div class="call-intro">
+            <img src="/images/hero-800.webp" alt="" loading="lazy" width="66" height="66">
+            <div><p class="call-kind">On the line</p><h2 id="call-title">muhammed khaled ali</h2><p>Want to talk about a site?</p></div>
+          </div>
+          <p class="call-note" aria-live="polite"></p>
+          <div class="call-actions">
+            <a class="call-answer" href="https://wa.me/201094606019?text=Hi+Muhammed%2C+I%27d+like+to+talk+about+a+site+I%27m+working+on." target="_blank" rel="noopener noreferrer">Open WhatsApp <span aria-hidden="true">↗</span></a>
+            <button class="call-decline" type="button">Decline</button>
+          </div>
+        </dialog>
       </section>
     </main>
 
