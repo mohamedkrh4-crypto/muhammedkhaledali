@@ -68,6 +68,22 @@ def scatter(i, j, d, ink, edge_out):
     rnd = ((i * 73856093) ^ (j * 19349663)) % 1000 / 1000.0
     return rnd <= keep
 
+def photo_pass(im, src_path, strength):
+    """The reference keeps a photographic pass inside the field: his lit planes read as a
+    photograph showing between the marks, not as dots on black. The graded source goes under
+    the dots, feathered by the face/chest mask, so the field still scatters at the edges."""
+    m = np.load('/tmp/facemask.npy')
+    src = Image.open(src_path).convert('RGBA')
+    if src.size != im.size:
+        src = src.resize(im.size, Image.LANCZOS)
+        m = np.array(Image.fromarray((m * 255).astype(np.uint8)).resize(im.size, Image.LANCZOS)) / 255.0
+    a = np.array(src).astype(np.float32)
+    a[:, :, 3] = a[:, :, 3] * m * strength
+    base = Image.fromarray(a.clip(0, 255).astype(np.uint8), 'RGBA')
+    base.alpha_composite(im)
+    return base
+
+
 def render(size, cells, mode, step=STEP):
     """mode 'a'  colour kept, chroma pulled to a third
        mode 'b'  one ink, cream dots whose alpha carries the photograph, for the dark ground
@@ -110,6 +126,10 @@ if __name__ == '__main__':
     for mode, name, grid, step in (('a', 'a', cells, STEP), ('b', 'b', cells, STEP),
                                    ('bp', 'b-paper', cells_paper, STEP_PAPER)):
         im = render(size, grid, mode, step)
+        if mode == 'b':
+            im = photo_pass(im, SRC_DARK, 0.92)
+        elif mode == 'bp':
+            im = photo_pass(im, SRC_PAPER, 0.34)
         im.save(f'/tmp/portrait-dots{name}.png')
         for px in (1200, 800):
             r = im if px == 1200 else im.resize((800, 1000), Image.LANCZOS)
