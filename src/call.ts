@@ -78,13 +78,10 @@ function bind(launcher: HTMLButtonElement, dialog: HTMLDialogElement, decline: H
     contactHeading?.focus({preventScroll:true});
     launcher.hidden = true;
   });
-  let backdropDown = false;
-  const outside = (e: MouseEvent) => {
-    const b = dialog.getBoundingClientRect();
-    return e.target === dialog && (e.clientX < b.left || e.clientX > b.right || e.clientY < b.top || e.clientY > b.bottom);
-  };
-  dialog.addEventListener('pointerdown', e => { backdropDown = outside(e); });
-  dialog.addEventListener('click', e => { if (backdropDown && outside(e)) dialog.close(); backdropDown = false; });
+  /* A click on the backdrop used to close this card. He asked for the opposite: it closes
+     from its own X, or from Escape on a keyboard, and nothing else takes it away. A native
+     modal dialog does not close on a backdrop click by itself, so deleting the handler that
+     did it is the whole fix, and the backdrop is simply inert. */
   window.addEventListener('resize', () => { if (dialog.open) move(x, y, 0); });
   dialog.addEventListener('pointermove', (e) => {
     if (e.pointerType !== 'mouse' || reduce.matches || stage !== 0 || decline.matches(':focus-visible')) return;
