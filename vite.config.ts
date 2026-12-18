@@ -1,20 +1,28 @@
 import { defineConfig } from "vite";
-import { readFileSync } from "node:fs";
+import { readFileSync, readdirSync, existsSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 
-/* Each work piece is its own page, so it gets its own HTML entry and its own bundle:
-   nothing from the portfolio's main module loads on them. */
+/* One place for the place name: edit site.json and both the page and the OG card follow. */
+const { place } = JSON.parse(readFileSync("site.json", "utf8")) as { place: string };
+
 const page = (path: string) => fileURLToPath(new URL(path, import.meta.url));
 
-// One place for the place name: edit site.json and both the page and the OG card follow.
-const { place } = JSON.parse(readFileSync("site.json", "utf8")) as { place: string };
+/* Every folder under work/ that carries an index.html is a page of its own, so a new piece
+   is a new folder and nothing else: no list to keep in step with the directory. Each entry
+   gets its own bundle, and the fonts are shared by content hash. */
+const workPages = Object.fromEntries(
+  readdirSync(new URL("./work", import.meta.url), { withFileTypes: true })
+    .filter((entry) => entry.isDirectory())
+    .map((entry) => [`work-${entry.name}`, page(`./work/${entry.name}/index.html`)])
+    .filter(([, file]) => existsSync(file as string)),
+);
 
 export default defineConfig({
   build: {
     rollupOptions: {
       input: {
         main: page("./index.html"),
-        workCard: page("./work/card/index.html"),
+        ...workPages,
       },
     },
   },
