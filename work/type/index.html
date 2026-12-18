@@ -1,0 +1,150 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Typography — muhammed khaled ali</title>
+    <meta
+      name="description"
+      content="A page decided by three numbers: measure, scale, leading. Every figure in the margin is read out of this page with getComputedStyle, at load and on change."
+    />
+    <meta name="color-scheme" content="light" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="canonical" href="https://muhammedkhaledali.pages.dev/work/type/" />
+    <script type="module" src="./type.ts"></script>
+  </head>
+  <body>
+    <main class="page">
+      <header class="bar bar--top">
+        <p class="bar__left"><a href="/" title="Back to muhammed khaled ali">02 / Typography</a>&ensp;&ensp;Measure, scale, leading</p>
+        <p class="bar__right">Every number measured from this page</p>
+      </header>
+
+      <div class="sheet">
+        <article class="argument">
+          <div class="kicker">
+            <span>The argument</span>
+            <span class="kicker__rule" aria-hidden="true"></span>
+            <span>1 min read</span>
+          </div>
+
+          <h1 class="headline">
+            A page is decided by three numbers: <em>measure, scale, leading.</em>
+          </h1>
+
+          <p class="lede">
+            Before colour, before motion, a page decides how wide a line of text runs, how big
+            the steps between sizes are, and how far apart two lines sit. Those three numbers do
+            most of the work. Everything else is laid on top of them.
+          </p>
+
+          <div class="columns">
+            <p class="dropcap">
+              This page sets its body text in Archivo at seventeen pixels, with a scale built on
+              a ratio near 1.3. Both numbers are printed in the margin, read out of the page
+              rather than copied from a specification. A line of text wants to land between forty
+              and seventy characters, which is about where the eye stops losing its place on the
+              return sweep. A ratio of 1.3 is tight enough that five sizes still read as one
+              family, and loose enough that each step is obvious without a label.
+            </p>
+            <div class="stack">
+              <p>
+                The display face is Fraunces, a serif with a soft, slightly wonky temperament at
+                large sizes and enough weight range to carry a headline at 900 as easily as a
+                caption at 300. It appears here for the headline and the pull quote, and nowhere
+                else.
+              </p>
+              <p>
+                The mono face is IBM Plex Mono, and it appears only where a number has to be
+                compared with another number: sizes, dates, coordinates, table columns. Mono is
+                not decoration. It is a promise that the characters will line up.
+              </p>
+            </div>
+          </div>
+        </article>
+
+        <aside class="rail" aria-label="Measurements read from this page">
+          <section class="block">
+            <div class="row row--head">
+              <span>Three faces</span>
+              <span>Loaded as woff2</span>
+            </div>
+            <div class="face">
+              <div>
+                <p class="face__name">Fraunces Variable</p>
+                <p class="face__meta">Display · 100–900</p>
+              </div>
+              <span class="face__glyph face__glyph--serif">Rg</span>
+            </div>
+            <div class="face">
+              <div>
+                <p class="face__name">Archivo Variable</p>
+                <p class="face__meta">Text · width 62–125%</p>
+              </div>
+              <span class="face__glyph face__glyph--sans">Rg</span>
+            </div>
+            <div class="face">
+              <div>
+                <p class="face__name">IBM Plex Mono</p>
+                <p class="face__meta">Labels · 400 / 500</p>
+              </div>
+              <span class="face__glyph face__glyph--mono">01</span>
+            </div>
+          </section>
+
+          <section class="block">
+            <div class="row row--head">
+              <span>The scale</span>
+              <span>Ratio <b id="ratio">1.30</b></span>
+            </div>
+            <ol class="scale">
+              <li class="scale__row"><span class="scale__label">Display</span><span class="scale__sample" data-step="display" id="s-display">Aa</span><span class="scale__size" id="v-display">—</span></li>
+              <li class="scale__row"><span class="scale__label">Step 3</span><span class="scale__sample" data-step="3" id="s-3">Aa</span><span class="scale__size" id="v-3">—</span></li>
+              <li class="scale__row"><span class="scale__label">Step 2</span><span class="scale__sample" data-step="2" id="s-2">Aa</span><span class="scale__size" id="v-2">—</span></li>
+              <li class="scale__row"><span class="scale__label">Step 1</span><span class="scale__sample" data-step="1" id="s-1">Aa</span><span class="scale__size" id="v-1">—</span></li>
+              <li class="scale__row"><span class="scale__label">Step 0</span><span class="scale__sample" data-step="0" id="s-0">Aa</span><span class="scale__size" id="v-0">—</span></li>
+              <li class="scale__row"><span class="scale__label">Step −1</span><span class="scale__sample" data-step="-1" id="s-n1">Aa</span><span class="scale__size" id="v-n1">—</span></li>
+            </ol>
+          </section>
+
+          <section class="block block--measure">
+            <div class="row">
+              <span>Measure <b id="chars">—</b> characters</span>
+              <span><b id="colpx">—</b> column · <b id="bodypx">—</b> body</span>
+            </div>
+          </section>
+
+          <section class="block">
+            <div class="row row--head">
+              <span>Controls</span>
+              <span>Live</span>
+            </div>
+            <div class="control">
+              <label for="scale">Scale</label>
+              <span class="control__value" id="scale-out">×1.00</span>
+            </div>
+            <input id="scale" type="range" min="0.8" max="1.2" step="0.01" value="1" />
+            <div class="control">
+              <label for="width">Archivo width</label>
+              <span class="control__value" id="width-out">100%</span>
+            </div>
+            <input id="width" type="range" min="62" max="125" step="1" value="100" />
+          </section>
+
+          <section class="block block--quote">
+            <div class="row row--head">
+              <span>Pull quote</span>
+              <span>Fraunces 500</span>
+            </div>
+            <p class="quote">Five steps are enough when they are consistent. Twelve steps are noise.</p>
+          </section>
+        </aside>
+      </div>
+
+      <footer class="bar bar--bottom">
+        <p class="bar__left">Fraunces 100–900 · Archivo 62–125 width · Plex Mono 400 / 500</p>
+        <p class="bar__right">Measured with getComputedStyle, at load and on change</p>
+      </footer>
+    </main>
+  </body>
+</html>
