@@ -1541,6 +1541,102 @@ html.is-menu-open body { overflow: hidden; }
     transform-origin: 50% 100%;
   }
 
+  /* Two of the four pieces are live pages, so their card is the link to it. The mark in the
+     label is the affordance: it is there before anyone points at the card, which is all a
+     phone gets, and the plate answers a pointer on a desktop. */
+  .strip__link {
+    display: block;
+    color: inherit;
+    text-decoration: none;
+    -webkit-tap-highlight-color: transparent;
+    transition: transform 320ms var(--ease-expo);
+  }
+
+  .strip__link .strip__figure {
+    overflow: hidden;
+    transition: border-color 240ms linear;
+  }
+
+  .strip__link .strip__image {
+    transition: transform 520ms var(--ease-expo);
+  }
+
+  .strip__link:hover {
+    transform: translateY(-4px);
+  }
+
+  .strip__link:hover .strip__figure {
+    border-color: var(--rule-strong);
+  }
+
+  .strip__link:hover .strip__image {
+    transform: scale(1.012);
+  }
+
+  .strip__link:focus-visible {
+    outline: 2px solid var(--ink);
+    outline-offset: 6px;
+  }
+
+  .strip__label {
+    display: flex;
+    align-items: center;
+    gap: 0.55rem;
+  }
+
+  /* The arrow sits in a hairline box: quiet enough for the page, plain enough that nobody
+     has to discover the card opens by pressing it. */
+  .strip__open-mark {
+    display: inline-grid;
+    place-items: center;
+    flex: none;
+    margin-inline-start: auto;
+    width: 1.45rem;
+    height: 1.45rem;
+    border: 1px solid var(--rule-strong);
+    color: var(--ink-soft);
+    font-size: 0.72rem;
+    line-height: 1;
+    transition: background-color 200ms linear, border-color 200ms linear,
+      color 200ms linear, transform 320ms var(--ease-expo);
+  }
+
+  .strip__link:hover .strip__open-mark,
+  .strip__link:focus-visible .strip__open-mark {
+    background: var(--ink);
+    border-color: var(--ink);
+    color: var(--paper);
+    transform: translate(2px, -2px);
+  }
+
+  /* On a phone the caption is docked under the row, so the card's link is copied into the
+     dock: the whole caption someone is reading is also the way in. */
+  .strip__dock-link {
+    display: grid;
+    gap: 0.4rem;
+    color: inherit;
+    text-decoration: none;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  .strip__dock-link:focus-visible {
+    outline: 2px solid var(--ink);
+    outline-offset: 4px;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .strip__link,
+    .strip__link .strip__image,
+    .strip__open-mark {
+      transition: none;
+    }
+
+    .strip__link:hover,
+    .strip__link:hover .strip__image {
+      transform: none;
+    }
+  }
+
   /* Each piece sits on a raised mount, because three of the four captures are drawn on the
      page's own paper: without a bezel the picture has no edge on the paper theme. */
   .strip__figure {

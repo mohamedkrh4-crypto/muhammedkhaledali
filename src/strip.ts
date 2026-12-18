@@ -25,10 +25,24 @@ export function initStrip() {
      nothing moves as the row travels. */
   const dock = section.querySelector<HTMLElement>("[data-strip-dock]");
   const dockItems = dock
-    ? captions.map((caption) => {
+    ? cards.map((card, index) => {
         const item = document.createElement("div");
         item.className = "strip__dock-item";
+        const caption = captions[index];
         if (caption) item.innerHTML = caption.innerHTML;
+        /* On a phone the caption is here rather than in the card, so this is where the
+           card's link has to be for a finger to reach it: the caption someone is reading
+           is also the way in. */
+        const source = card.querySelector<HTMLAnchorElement>("a.strip__link");
+        if (source) {
+          const copy = document.createElement("a");
+          copy.className = "strip__dock-link";
+          copy.href = source.getAttribute("href") ?? "";
+          const label = source.getAttribute("aria-label");
+          if (label) copy.setAttribute("aria-label", label);
+          copy.innerHTML = item.innerHTML;
+          item.replaceChildren(copy);
+        }
         dock.append(item);
         return item;
       })
@@ -149,6 +163,54 @@ export function initStrip() {
     for (const card of cards) card.style.transform = "";
     setDock(-1);
   };
+
+  /* A tap opens a piece only when it was meant as one. The row travels as the page scrolls,
+     so a finger that lands on a card to keep scrolling, or to stop a scroll already running,
+     has not asked for anything: if it moved, or if the page scrolled while it was down, the
+     click is dropped. A still tap opens, however long it is held. */
+  const TAP_SLOP = 12;
+  const SCROLL_SLOP = 4;
+  let press: { x: number; y: number; scroll: number; moved: boolean; armed: boolean } | null = null;
+
+  section.addEventListener(
+    "pointerdown",
+    (event) => {
+      press = { x: event.clientX, y: event.clientY, scroll: scrollY, moved: false, armed: true };
+    },
+    { passive: true },
+  );
+  section.addEventListener(
+    "pointermove",
+    (event) => {
+      if (!press) return;
+      if (Math.hypot(event.clientX - press.x, event.clientY - press.y) > TAP_SLOP) press.moved = true;
+    },
+    { passive: true },
+  );
+  section.addEventListener(
+    "click",
+    (event) => {
+      const target = event.target as Element | null;
+      if (!target?.closest("a.strip__link, a.strip__dock-link")) return;
+      /* A click from the keyboard has no press behind it, and is always meant. */
+      if (!press?.armed) return;
+      press.armed = false;
+      if (press.moved || Math.abs(scrollY - press.scroll) > SCROLL_SLOP) event.preventDefault();
+    },
+    { capture: true },
+  );
+
+  /* Tabbing to a card that is off the row brings the page to that card, so the piece
+     someone tabbed to is the one in front of them rather than one they cannot see. */
+  track.addEventListener("focusin", (event) => {
+    if (section.dataset.pin !== "on" || travel <= 0) return;
+    const card = (event.target as Element).closest(".strip__card");
+    if (!card) return;
+    const index = cards.indexOf(card as HTMLElement);
+    if (index < 0) return;
+    const progress = cards.length > 1 ? index / (cards.length - 1) : 0;
+    scrollTo({ top: pin.getBoundingClientRect().top + scrollY + progress * travel, behavior: "smooth" });
+  });
 
   /* Arrow keys on the row move the page through the hold, so the row is reachable by
      keyboard the same way a scroll reaches it. */
