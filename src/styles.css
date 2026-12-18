@@ -615,7 +615,7 @@ html.is-menu-open body { overflow: hidden; }
 
   .rules dd {
     color: var(--ink-soft);
-    max-width: 34ch;
+    max-width: 40ch;
   }
 
   .inventory {
@@ -838,6 +838,53 @@ html.is-menu-open body { overflow: hidden; }
       grid-template-columns: minmax(0, 1.55fr) minmax(0, 1fr);
       align-items: start;
     }
+  }
+}
+
+@layer pages {
+  /* The 404 page. One column, the same paper, and nothing to click except the way back. */
+  .notfound {
+    display: grid;
+    align-content: center;
+    justify-items: start;
+    gap: 1.1rem;
+    min-height: 100svh;
+    padding: clamp(1.5rem, 6vw, 4rem) clamp(1.5rem, 9vw, 9rem);
+  }
+
+  .notfound__kicker {
+    margin: 0;
+    font-family: var(--font-mono);
+    font-size: var(--step--1);
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    color: var(--ink-faint);
+  }
+
+  .notfound__title {
+    margin: 0;
+    font-family: var(--font-serif);
+    font-size: clamp(2.4rem, 5.4vw, 4.4rem);
+    line-height: 1.02;
+    letter-spacing: -0.02em;
+    font-weight: 600;
+  }
+
+  .notfound__line {
+    margin: 0;
+    color: var(--ink-soft);
+    max-width: 40ch;
+  }
+
+  .notfound__line a {
+    color: var(--ink);
+    text-decoration: underline;
+    text-decoration-color: var(--rule-strong);
+    text-underline-offset: 3px;
+  }
+
+  .notfound__line a:hover {
+    text-decoration-color: var(--ink);
   }
 }
 
