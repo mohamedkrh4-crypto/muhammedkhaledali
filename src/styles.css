@@ -1071,7 +1071,7 @@ html.is-menu-open body { overflow: hidden; }
     justify-self: end;
     /* Short windows get a shorter plate, never a stretched one: the cap is on the width
        because the aspect is held, and the height follows from it. */
-    max-width: min(100%, calc((100svh - 14.5rem) * 0.75));
+    width: min(100%, calc((100svh - 14.5rem) * 0.75));
   }
 
   /* Both filter blocks are zero-sized SVG that only carries <defs>. Left in flow, the
