@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Analysis board — muhammed khaled ali</title>
+    <meta
+      name="description"
+      content="Morphy's Opera Game, played on a board that knows the rules: legal moves, castling, en passant, a move list, and an evaluation curve you can drag."
+    />
+    <meta name="color-scheme" content="light" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="canonical" href="https://muhammedkhaledali.pages.dev/work/chess/" />
+    <script type="module" src="./chess.ts"></script>
+  </head>
+  <body>
+    <main class="page">
+      <header class="bar bar--top">
+        <p class="bar__left"><a href="/" title="Back to muhammed khaled ali">01 / Analysis board</a>&ensp;&ensp;Morphy &mdash; Paris, 1858</p>
+        <p class="bar__right">The Opera Game &middot; 17 moves</p>
+      </header>
+
+      <div class="board-area">
+        <div class="evalbar" aria-hidden="true">
+          <div class="evalbar__track"><div class="evalbar__fill" data-eval-fill></div></div>
+          <p class="evalbar__score" data-eval-score>+0.3</p>
+        </div>
+
+        <div class="board" data-board role="grid" aria-label="Chess board, Morphy's Opera Game. Click a piece, then a target square."></div>
+
+        <div class="side">
+          <section class="moves" aria-label="Move list">
+            <header class="moves__head">
+              <p class="moves__title">Move list</p>
+              <p class="moves__count"><span data-ply-count>24</span> / <span data-ply-total>33</span> plies</p>
+            </header>
+            <ol class="moves__list" data-move-list></ol>
+          </section>
+
+          <section class="curve" aria-label="Evaluation">
+            <header class="curve__head">
+              <p class="curve__label">Evaluation</p>
+              <p class="curve__verdict" data-verdict>White better</p>
+              <p class="curve__score" data-curve-score>+0.3</p>
+            </header>
+            <div class="curve__scrub" data-scrub>
+              <svg class="curve__svg" data-curve viewBox="0 0 420 120" preserveAspectRatio="none" aria-hidden="true"></svg>
+            </div>
+            <footer class="curve__foot">
+              <p>Drag to scrub</p>
+              <p>Material &middot; mobility &middot; centre</p>
+            </footer>
+          </section>
+
+          <nav class="nav" aria-label="Step through the game">
+            <div class="nav__buttons">
+              <button type="button" class="nav__btn" data-nav="start" aria-label="Start of the game">|&lt;</button>
+              <button type="button" class="nav__btn" data-nav="prev" aria-label="Previous move">&lt;</button>
+              <button type="button" class="nav__btn" data-nav="next" aria-label="Next move">&gt;</button>
+              <button type="button" class="nav__btn" data-nav="end" aria-label="End of the game">&gt;|</button>
+            </div>
+            <p class="nav__turn" data-turn>White to move</p>
+          </nav>
+        </div>
+      </div>
+
+      <footer class="bar bar--bottom">
+        <p class="bar__left">Click a piece, then a target square &mdash; the line forks from there</p>
+        <p class="bar__right">Evaluation computed in this page, not an engine</p>
+      </footer>
+    </main>
+  </body>
+</html>
