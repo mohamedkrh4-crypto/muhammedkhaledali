@@ -22,6 +22,7 @@ export default defineConfig({
     rollupOptions: {
       input: {
         main: page("./index.html"),
+        notfound: page("./404.html"),
         ...workPages,
       },
     },
