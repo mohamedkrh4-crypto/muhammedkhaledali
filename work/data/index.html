@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Data and charts — muhammed khaled ali</title>
+    <meta
+      name="description"
+      content="Four World Bank series for Egypt, 2000 to 2024, drawn as plain SVG with no chart library. Hover a year for its values."
+    />
+    <meta name="color-scheme" content="light" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="canonical" href="https://muhammedkhaledali.pages.dev/work/data/" />
+    <script type="module" src="./data.ts"></script>
+  </head>
+  <body>
+    <main class="page">
+      <header class="bar bar--top">
+        <p class="bar__left"><a href="/" title="Back to muhammed khaled ali">04 / Data &amp; charts</a>&ensp;&ensp;Egypt, 2000&ndash;2024</p>
+        <p class="bar__right">World Bank WDI &middot; retrieved 19 Dec 2026</p>
+      </header>
+
+      <h1 class="headline">Egypt, 2000&ndash;2024: <em>four lines that moved</em></h1>
+
+      <ul class="stats">
+        <li>
+          <p class="stat__label">Internet users</p>
+          <p class="stat__value" data-stat="internet">74.6<span class="unit">%</span></p>
+          <p class="stat__note" data-stat-note="internet">+74.0 points since 2000</p>
+        </li>
+        <li>
+          <p class="stat__label">Mobile subs</p>
+          <p class="stat__value" data-stat="mobile">97.1</p>
+          <p class="stat__note" data-stat-note="mobile">peak 104.6 in 2013</p>
+        </li>
+        <li>
+          <p class="stat__label">GDP per capita</p>
+          <p class="stat__value" data-stat="gdp">4,138</p>
+          <p class="stat__note" data-stat-note="gdp">+68% in constant 2015 US$</p>
+        </li>
+        <li>
+          <p class="stat__label">Urban share</p>
+          <p class="stat__value" data-stat="urban">42.8<span class="unit">%</span></p>
+          <p class="stat__note" data-stat-note="urban">flat since 2000: 42.7%</p>
+        </li>
+      </ul>
+
+      <div class="charts">
+        <figure class="panel panel--wide">
+          <figcaption class="panel__head">
+            <span class="panel__title">Internet users (% of population) and mobile subscriptions (per 100)</span>
+            <span class="panel__hint">hover a year</span>
+          </figcaption>
+          <div class="plot" data-plot="wide" tabindex="0" role="application" aria-label="Two lines: internet users and mobile subscriptions, Egypt 2000 to 2024. Use the left and right arrow keys to step through the years.">
+            <svg class="svg" data-svg="wide" viewBox="0 0 720 330" aria-hidden="true"></svg>
+          </div>
+        </figure>
+
+        <div class="side">
+          <figure class="panel">
+            <figcaption class="panel__head">
+              <span class="panel__title">GDP per capita</span>
+              <span class="panel__unit">constant 2015 US$</span>
+            </figcaption>
+            <div class="plot" data-plot="gdp">
+              <svg class="svg" data-svg="gdp" viewBox="0 0 340 210" aria-hidden="true"></svg>
+            </div>
+          </figure>
+
+          <figure class="panel">
+            <figcaption class="panel__head">
+              <span class="panel__title">Urban population</span>
+              <span class="panel__unit">% of total</span>
+            </figcaption>
+            <div class="plot" data-plot="urban">
+              <svg class="svg" data-svg="urban" viewBox="0 0 340 120" aria-hidden="true"></svg>
+            </div>
+          </figure>
+        </div>
+      </div>
+
+      <p class="readout" aria-live="polite">
+        <span class="readout__year" data-readout="year">2024</span>
+        <span class="readout__item" data-readout="internet">internet 74.6%</span>
+        <span class="readout__item" data-readout="mobile">mobile 97.1</span>
+        <span class="readout__item" data-readout="gdp">GDP $4,138</span>
+        <span class="readout__item" data-readout="urban">urban 42.8%</span>
+      </p>
+
+      <footer class="bar bar--bottom">
+        <p class="bar__left">
+          Source: World Bank, World Development Indicators, Egypt. Plain SVG from the numbers;
+          no chart library.
+        </p>
+        <p class="bar__right">4 series &middot; 25 years &middot; 100 values</p>
+      </footer>
+    </main>
+  </body>
+</html>
