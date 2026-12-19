@@ -590,10 +590,13 @@ html.is-menu-open body { overflow: hidden; }
     grid-row: 1;
   }
 
+  /* One scale for every section after the work row, so the page reads as a run of sections
+     rather than a stack of blocks with different gaps between them. */
+  .craft,
   .approach,
   .tools,
   .contact {
-    padding-block: clamp(2.5rem, 6vw, 5rem);
+    padding-block: clamp(3rem, 6.5vw, 6rem);
   }
 
   .rules {
