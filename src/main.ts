@@ -216,9 +216,15 @@ async function jumpTo(target: HTMLElement, isTop: boolean) {
     // rectangle is not where the section actually sits. The clearance keeps every
     // section resting at the same distance under the header whatever its own padding.
     const masthead = document.querySelector<HTMLElement>(".masthead");
-    const clearance = 28;
+    // A section is judged by the line its own head starts on, not by its outer box: the
+    // sections carry different top spacing, so anchoring the box leaves some of them with
+    // a band of empty paper under the header and others crowding it. The head rule is the
+    // one mark every section shares, so that is what comes to rest, just clear of the
+    // header, with the heading and the first of the content under it.
+    const head = target.querySelector<HTMLElement>(".section-head") ?? target;
+    const clearance = 24;
     let docTop = 0;
-    for (let el: HTMLElement | null = target; el; el = el.offsetParent as HTMLElement | null) docTop += el.offsetTop;
+    for (let el: HTMLElement | null = head; el; el = el.offsetParent as HTMLElement | null) docTop += el.offsetTop;
     const y = isTop ? 0 : Math.max(0, Math.round(docTop - (masthead?.offsetHeight ?? 0) - clearance));
     if (motion && !reducedMotion.matches) {
       motion.landJump(y);
