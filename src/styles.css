@@ -2000,22 +2000,31 @@ html.is-menu-open body { overflow: hidden; }
   /* The avatar is the same plain cutout the page uses everywhere, cropped square to the
      circle: no proof, no duotone, no accent ring. */
   .call-dial img, .call-intro img { width: 66px; height: 66px; border-radius: 50%; border: 1px solid var(--rule); object-fit: cover; object-position: center 40%; filter: none; background: var(--paper); }
-  /* The portrait is a cut-out with transparent corners, so inside a circle it took the
-     paper fill as a disc and his face read as pasted onto the screen. On the card it now
-     sits on the card's own ground with no ring, and its lower edge dissolves into it, so
-     the shoulders end in the screen instead of stopping at a circle. */
+  /* The portrait is a cut-out with transparent corners. Inside a circle it took the paper
+     fill as a disc and his face read as pasted onto the screen, and with the image's own
+     shadow on it the head sat in a dark box. On the card it now sits on the card's own
+     ground: no fill, no ring, no shadow, and a mask that keeps the head crisp and lets the
+     shoulders sink into the card over a long distance, so there is no line to point at. */
   .call-avatar {
     overflow: clip;
-    -webkit-mask-image: radial-gradient(closest-side, #000 66%, transparent 100%);
-    mask-image: radial-gradient(closest-side, #000 66%, transparent 100%);
+    display: grid;
+    place-items: start center;
+    -webkit-mask-image: linear-gradient(to bottom, #000 0 32%, transparent 100%),
+      linear-gradient(to right, transparent 0, #000 18%, #000 82%, transparent 100%);
+    mask-image: linear-gradient(to bottom, #000 0 32%, transparent 100%),
+      linear-gradient(to right, transparent 0, #000 18%, #000 82%, transparent 100%);
+    -webkit-mask-composite: source-in;
+    mask-composite: intersect;
   }
 
   .call-intro img {
     background: none;
     border: 0;
-    /* The bust is cropped to the head and shoulders so the face, not the shirt, is the
-       subject of the circle. */
-    transform: scale(1.6) translateY(14px);
+    box-shadow: none;
+    /* Cropped to the head and shoulders, so the face is the subject of the frame rather
+       than a small figure in it. */
+    object-position: center 20%;
+    transform: translateY(8px);
   }
   /* The badge sits at the lower corner, beside him rather than over his face. */
   .call-badge { position: absolute; inset: auto -0.34rem -0.12rem auto; border-radius: 100%; padding: 0.1rem 0.24rem; font-size: 0.72em; background: var(--accent); color: var(--accent-contrast); }
@@ -2032,11 +2041,11 @@ html.is-menu-open body { overflow: hidden; }
   .call-close { position: absolute; top: 10px; right: 12px; }
   .call-close button { min-width: 44px; min-height: 44px; border-radius: 50%; color: #d4d1c8; font-size: 1.4rem; }
   .call-close button:hover { background: rgb(255 255 255 / 0.08); }
-  .call-kind { display: flex; width: fit-content; align-items: center; gap: 8px; margin: 0 0 10px 116px; padding: 5px 12px; border-radius: 100px; color: #4ade80; background: rgb(34 197 94 / .12); border: 1px solid rgb(34 197 94 / .28); text-transform: uppercase; font: 500 11px/1.2 var(--font-display); letter-spacing: .14em; }
+  .call-kind { display: flex; width: fit-content; align-items: center; gap: 8px; margin: 0 0 10px 132px; padding: 5px 12px; border-radius: 100px; color: #4ade80; background: rgb(34 197 94 / .12); border: 1px solid rgb(34 197 94 / .28); text-transform: uppercase; font: 500 11px/1.2 var(--font-display); letter-spacing: .14em; }
   .call-kind span { width: 7px; height: 7px; border-radius: 50%; background: #22c55e; box-shadow: 0 0 10px #22c55e; }
   .call-intro { display: flex; align-items: center; gap: 20px; margin-block-end: 8px; }
-  .call-avatar { position: relative; isolation: isolate; flex: none; width: 96px; height: 96px; display: grid; place-items: center; }
-  .call-intro img { width: 92px; height: 92px; border-color: rgb(247 245 240 / .24); box-shadow: 0 12px 30px rgb(0 0 0 / .55); }
+  .call-avatar { position: relative; isolation: isolate; flex: none; width: 112px; height: 112px; display: grid; place-items: start center; }
+  .call-intro img { width: 145%; height: 145%; }
   .call-intro h2 { font-size: 28px; line-height: 1.12; margin: 0 0 4px; }
   .call-role { text-transform: uppercase; letter-spacing: .14em; color: #ed756b; font: 600 12px/1.3 var(--font-display); }
   .call-note { height: 18px; margin: 0 0 10px; color: #d4d1c8; font: 500 12.5px/1.35 var(--font-display); text-align: center; }
@@ -2061,9 +2070,8 @@ html.is-menu-open body { overflow: hidden; }
     .call-dialog { padding: 22px 18px 44px; }
     .call-intro { gap: 14px; }
     .call-intro h2 { font-size: clamp(20px, 6.5vw, 28px); }
-    .call-avatar { width: 65px; height: 65px; }
-    .call-intro img { width: 62px; height: 62px; }
-    .call-kind { margin-inline-start: 79px; }
+    .call-avatar { width: 78px; height: 78px; }
+    .call-kind { margin-inline-start: 92px; }
     /* On a phone the two answers stack: the row was too narrow for "Answer on LinkedIn"
        to sit on one line, and a label that wraps in a pill reads as a mistake. Answer
        stays above Decline, and the swap still means something: it trades their places. */
