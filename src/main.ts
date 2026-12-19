@@ -210,11 +210,16 @@ async function jumpTo(target: HTMLElement, isTop: boolean) {
   if (jumping) return;
   jumping = true;
   const land = () => {
-    // The masthead is fixed over the page, so a section has to stop clear of it.
+    // The masthead is fixed over the page, so a section has to stop clear of it. The
+    // section's own offset is summed up the layout chain rather than read from its
+    // viewport rectangle: the pinned work row transforms the page, and a transformed
+    // rectangle is not where the section actually sits. The clearance keeps every
+    // section resting at the same distance under the header whatever its own padding.
     const masthead = document.querySelector<HTMLElement>(".masthead");
-    const y = isTop
-      ? 0
-      : Math.round(target.getBoundingClientRect().top + window.scrollY - (masthead?.offsetHeight ?? 0));
+    const clearance = 28;
+    let docTop = 0;
+    for (let el: HTMLElement | null = target; el; el = el.offsetParent as HTMLElement | null) docTop += el.offsetTop;
+    const y = isTop ? 0 : Math.max(0, Math.round(docTop - (masthead?.offsetHeight ?? 0) - clearance));
     if (motion && !reducedMotion.matches) {
       motion.landJump(y);
       const preferred = localStorage.getItem("theme");
@@ -275,7 +280,9 @@ if (location.hash) {
 
 document.addEventListener("menu:goto", (event) => {
   const target = document.getElementById((event as CustomEvent<string>).detail);
-  if (target) void jumpTo(target, false);
+  /* The top of the page is the one target that lands on zero rather than under the
+     masthead, so it is asked for by name rather than measured. */
+  if (target) void jumpTo(target, target.id === "top");
 });
 
 const topLink = document.querySelector<HTMLAnchorElement>(".colophon__top");
