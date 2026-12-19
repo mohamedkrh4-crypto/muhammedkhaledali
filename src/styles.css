@@ -1976,6 +1976,10 @@ html.is-menu-open body { overflow: hidden; }
 
 @layer components {
   .call-launch[hidden] { display: none; }
+  /* Closed, the card folds down to the avatar and stays put; the label is an invitation
+     that only needs to be read once. */
+  .call-launch.is-collapsed { min-width: 0; }
+  .call-launch.is-collapsed .call-label { display: none; }
   .call-launch { display: grid; justify-items: center; gap: 0.7rem; margin: 1.5rem 0 0 auto; min-width: 8rem; }
 
   /* On a phone the card is a block under the contact rows, left aligned with them, rather
