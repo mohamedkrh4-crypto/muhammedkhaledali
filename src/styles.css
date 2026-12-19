@@ -2017,7 +2017,9 @@ html.is-menu-open body { overflow: hidden; }
   .call-note { height: 18px; margin: 0 0 10px; color: #d4d1c8; font: 500 12.5px/1.35 var(--font-display); text-align: center; }
   .call-actions { display: flex; align-items: center; justify-content: center; gap: 18px; }
   .call-actions :is(a,button) { font: 600 14px/1.3 var(--font-serif); border-radius: 100px; min-height: 46px; flex: 1; max-width: 185px; display: flex; justify-content: center; align-items: center; gap: 8px; padding: 8px 12px; }
-  .call-answer { background: #16a34a; color: #081a0f; box-shadow: 0 10px 26px rgb(22 163 74 / .38); }
+  /* The answer carries three words now, so it is given the width they need rather than
+     the shared pill width: a label that breaks in a pill reads as a mistake. */
+  .call-answer { background: #16a34a; color: #081a0f; box-shadow: 0 10px 26px rgb(22 163 74 / .38); white-space: nowrap; max-width: none; }
   .call-answer:hover { background: #22c55e; }
   .call-decline { background: #dc2626; color: #fff; box-shadow: 0 10px 26px rgb(220 38 38 / .34); }
   .call-decline:hover:not(:disabled) { background: #c81e1e; }
@@ -2037,7 +2039,12 @@ html.is-menu-open body { overflow: hidden; }
     .call-avatar { width: 65px; height: 65px; }
     .call-intro img { width: 62px; height: 62px; }
     .call-kind { margin-inline-start: 79px; }
-    .call-actions { gap: 12px; }
+    /* On a phone the two answers stack: the row was too narrow for "Answer on LinkedIn"
+       to sit on one line, and a label that wraps in a pill reads as a mistake. Answer
+       stays above Decline, and the swap still means something: it trades their places. */
+    .call-actions { flex-direction: column; gap: 10px; align-items: stretch; }
+    .call-actions :is(a, button) { max-width: none; width: 100%; flex: none; }
+    .call-actions.is-swapped { flex-direction: column-reverse; }
   }
   @media (prefers-reduced-motion: no-preference) {
     .call-kind > span, .call-label > span { animation: call-blink 1.2s ease-in-out infinite alternate; }
