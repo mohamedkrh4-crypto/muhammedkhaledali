@@ -747,7 +747,7 @@ html.is-menu-open body { overflow: hidden; }
   }
 
   .card__title {
-    font-size: var(--step-2);
+    font-size: clamp(1.35rem, 1.9vw, 1.75rem);
     font-weight: 600;
     font-variation-settings: "wdth" 110;
     line-height: 1.02;
