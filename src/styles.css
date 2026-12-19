@@ -834,9 +834,31 @@ html.is-menu-open body { overflow: hidden; }
   }
 
   @media (min-width: 48rem) {
+    /* The card is two columns that both run the full height: the specimen sits at the foot
+       of the left one, and the facts get a rule down the right rather than floating in the
+       top corner of an empty half. */
     .card {
       grid-template-columns: minmax(0, 1.55fr) minmax(0, 1fr);
-      align-items: start;
+      align-items: stretch;
+      /* The single row fills the card: without this the interior floated in the middle of
+         the box with a band of empty card above and below it. */
+      align-content: stretch;
+      padding: clamp(1.25rem, 2.1vw, 1.9rem);
+    }
+
+    .card__main {
+      display: flex;
+      flex-direction: column;
+    }
+
+    .card__main .specimen {
+      margin-block-start: auto;
+    }
+
+    .card__facts {
+      align-content: start;
+      border-inline-start: 1px solid var(--rule);
+      padding-inline-start: clamp(1rem, 2vw, 1.6rem);
     }
   }
 }
