@@ -27,11 +27,15 @@ const sections = sectionLinks
   .map((link) => document.getElementById(link.dataset.goto ?? ""))
   .filter((section): section is HTMLElement => section !== null);
 
+/* Where a section really sits, measured from the top of the document rather than through
+   offsetTop: a section inside the pinned row reports an offsetTop of zero, which used to
+   mark it as current from the first pixel of the page. */
 const currentSectionId = () => {
   const line = window.scrollY + window.innerHeight * 0.45;
   let found: string | null = null;
   for (const section of sections) {
-    if (section.offsetTop <= line) found = section.id;
+    const top = section.getBoundingClientRect().top + window.scrollY;
+    if (top <= line) found = section.id;
   }
   return found;
 };
