@@ -27,15 +27,25 @@ const sections = sectionLinks
   .map((link) => document.getElementById(link.dataset.goto ?? ""))
   .filter((section): section is HTMLElement => section !== null);
 
-/* Where a section really sits, measured from the top of the document rather than through
-   offsetTop: a section inside the pinned row reports an offsetTop of zero, which used to
-   mark it as current from the first pixel of the page. */
+/* Where a section really sits: the offset of every parent added up, rather than a single
+   offsetTop, because a section inside the pinned row reports zero, and rather than a
+   bounding rect, because a bounding rect carries whatever transform the smooth scroller
+   is holding at that moment. Layout offsets are true in both cases. */
+const docTop = (element: HTMLElement) => {
+  let top = 0;
+  let node: HTMLElement | null = element;
+  while (node) {
+    top += node.offsetTop;
+    node = node.offsetParent as HTMLElement | null;
+  }
+  return top;
+};
+
 const currentSectionId = () => {
   const line = window.scrollY + window.innerHeight * 0.45;
   let found: string | null = null;
   for (const section of sections) {
-    const top = section.getBoundingClientRect().top + window.scrollY;
-    if (top <= line) found = section.id;
+    if (docTop(section) <= line) found = section.id;
   }
   return found;
 };
