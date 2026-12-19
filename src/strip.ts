@@ -112,13 +112,18 @@ export function initStrip() {
          is whole too, so no line of text is ever cut through its letters. */
       const caption = captions[index];
       if (!caption) return;
+      const line = caption.querySelector<HTMLElement>(".strip__line");
       if (!wide.matches) {
         caption.style.opacity = "";
+        if (line) line.style.opacity = "";
         return;
       }
       const box = caption.getBoundingClientRect();
       const whole = box.left >= -1 && box.right <= viewport.clientWidth + 1;
-      caption.style.opacity = whole ? "1" : "0";
+      /* The label stays: a card at the edge of the screen should still say which piece it
+         is. Only the description dims while it is not whole. */
+      caption.style.opacity = "1";
+      if (line) line.style.opacity = whole ? "1" : "0.3";
     });
 
     /* On a phone the dock carries whichever card is nearest the middle of the screen. */
