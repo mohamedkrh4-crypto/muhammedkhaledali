@@ -834,6 +834,23 @@ html.is-menu-open body { overflow: hidden; }
     color: var(--ink-soft);
   }
 
+  .rail button {
+    transition: color 160ms linear, border-inline-start-color 160ms linear;
+  }
+
+  .rail button:hover {
+    color: var(--ink);
+    border-inline-start-color: var(--rule-strong);
+  }
+
+  .inventory tbody tr {
+    transition: background-color 160ms linear;
+  }
+
+  .inventory tbody tr:hover {
+    background: color-mix(in oklab, var(--ink) 3%, transparent);
+  }
+
   .rail button[aria-current="true"] {
     color: var(--ink);
     border-inline-start-color: var(--ink);
