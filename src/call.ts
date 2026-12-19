@@ -71,12 +71,17 @@ function bind(launcher: HTMLButtonElement, dialog: HTMLDialogElement, decline: H
     tell('');
     dialog.showModal();
   });
+  /* Closing folds the card down to the avatar, which stays where it is: nothing about
+     this card takes it off the page. Pressing the avatar opens it again from the first
+     frame, because the launcher's own handler resets the state before showing it. */
   dialog.addEventListener('close', () => {
     clearTimeout(calm); calm = 0;
     const contactHeading = contact?.querySelector<HTMLElement>('h2');
     contactHeading?.setAttribute('tabindex','-1');
     contactHeading?.focus({preventScroll:true});
-    launcher.hidden = true;
+    launcher.hidden = false;
+    launcher.classList.add('is-collapsed');
+    launcher.setAttribute('aria-label', 'Open the call card');
   });
   /* A click on the backdrop used to close this card. He asked for the opposite: it closes
      from its own X, or from Escape on a keyboard, and nothing else takes it away. A native
